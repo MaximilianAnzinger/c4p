@@ -46,7 +46,7 @@ export function KeyDates({ call }: { call: Call }) {
           {(round || rounds.size > 1) && <h3>{round || 'General dates'}</h3>}
           <ul className="dates">
             {milestones.map((m) => (
-              <li key={m.label + m.date}>
+              <li key={m.id}>
                 <span>{milestoneLabel(m)}</span>
                 <strong>
                   <time dateTime={m.date}>{formatMilestoneDate(m)}</time>

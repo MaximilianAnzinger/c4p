@@ -27,10 +27,18 @@ import { Clock, useNow } from './Clock'
 import { deadlineState } from './deadlines'
 import { KeyDates } from './KeyDates'
 import { Badge } from './components/ui/badge'
-import { calls, context, displayDate, editionPath, callStatus } from './catalog'
+import {
+  calls,
+  context,
+  displayDate,
+  editionPath,
+  callStatus,
+  formatEventDates,
+} from './catalog'
 import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
 import { CallRow } from './CallRow'
 import { SearchPage } from './SearchPage'
+import { CalendarPage } from './CalendarPage'
 
 function Header() {
   return (
@@ -48,6 +56,7 @@ function Header() {
           </NavLink>
           <NavLink to="/search/">Search</NavLink>
           <NavLink to="/conferences/">Conferences</NavLink>
+          <NavLink to="/calendar/">Calendar</NavLink>
         </nav>
         <a className="button secondary nav-action" href={suggestCallUrl}>
           <Plus size={15} aria-hidden="true" />
@@ -172,7 +181,7 @@ function CallPage() {
           </span>
           <span>
             <CalendarDays />
-            {call.eventDates ?? edition.eventDates}
+            {formatEventDates(call.eventDates ?? edition.eventDates)}
           </span>
           <span>{call.attendance ?? edition.format}</span>
           <strong className="status">{callStatus(call, now)}</strong>
@@ -280,6 +289,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/calls/:id/" element={<CallPage />} />
             <Route path="/search/" element={<SearchPage />} />
+            <Route path="/calendar/" element={<CalendarPage />} />
             <Route path="/conferences/" element={<ConferenceDirectory />} />
             <Route path="/conferences/:venueId/" element={<VenuePage />} />
             <Route

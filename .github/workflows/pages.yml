@@ -20,9 +20,26 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
-      - run: npm run build
+      - name: Build site with a local subscription endpoint
+        run: npm run build
+        env:
+          VITE_CALENDAR_FEED_URL: http://127.0.0.1:4180/feed.ics
+      - name: Build the calendar feed image
+        run: docker build -f feed/Dockerfile -t c4p-feed:test .
       - run: npx playwright install --with-deps --only-shell chromium
-      - run: npm run test:browser
+      - name: Test the site with the running feed container
+        run: npm run test:browser
+        env:
+          VITE_CALENDAR_FEED_URL: http://127.0.0.1:4180/feed.ics
+          C4P_TEST_DOCKER: '1'
+      - name: Build the Pages site with the deployment endpoint
+        run: npm run build
+        env:
+          VITE_CALENDAR_FEED_URL: ${{ vars.VITE_CALENDAR_FEED_URL }}
+      - name: Verify the published subscription configuration
+        run: npm run test:browser -- --grep @rollout
+        env:
+          VITE_CALENDAR_FEED_URL: ${{ vars.VITE_CALENDAR_FEED_URL }}
       - uses: actions/upload-pages-artifact@v3
         if: github.ref == 'refs/heads/main'
         with:

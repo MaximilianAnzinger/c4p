@@ -15,16 +15,19 @@ export type Venue = {
   name: string
   ratings?: Rating[]
 }
+/** First and last attendance days, inclusive in the host's local calendar. */
+export type EventDates = { start: string; end: string }
 export type Edition = {
   id: string
   venue: string
   year: number
   location: string
-  eventDates: string
+  eventDates?: EventDates
   format: string
   url: string
 }
 export type Milestone = {
+  id: string
   label: string
   date: string
   zone?: string
@@ -39,7 +42,7 @@ export type Call = {
   workshop?: boolean
   fullResearchPaper?: boolean
   attendance?: string
-  eventDates?: string
+  eventDates?: EventDates
   type: string
   topics: string[]
   summary: string
@@ -58,6 +61,18 @@ export const callPath = (call: Call) => '/calls/' + call.id + '/'
 export const venuePath = (venue: Venue) => '/conferences/' + venue.id + '/'
 export const editionPath = (edition: Edition) =>
   '/conferences/' + edition.venue + '/' + edition.id + '/'
+const dateRangeFormat = new Intl.DateTimeFormat('en-GB', {
+  day: 'numeric',
+  month: 'long',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+export function formatEventDates(dates?: EventDates) {
+  return dates
+    ? dateRangeFormat.formatRange(new Date(dates.start), new Date(dates.end))
+    : 'Dates to be announced'
+}
+
 export function callStatus(call: Call, now = Date.now()) {
   return deadlineState(call, now).status
 }
@@ -65,6 +80,7 @@ export function pagePaths() {
   return [
     '/',
     '/search/',
+    '/calendar/',
     '/conferences/',
     ...venues.map(venuePath),
     ...editions.map(editionPath),
@@ -78,15 +94,35 @@ export function context(call: Call) {
   return { edition, venue, name: venue.acronym + ' ' + edition.year }
 }
 
-export function validateCatalog(data = directory) {
-  for (const records of [data.venues, data.editions, data.calls]) {
-    const ids = new Set<string>()
-    for (const { id } of records) {
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || ids.has(id))
-        throw Error('Invalid or duplicate ID: ' + id)
-      ids.add(id)
-    }
+function validateIds(records: { id: string }[]) {
+  const ids = new Set<string>()
+  for (const { id } of records) {
+    if (
+      typeof id !== 'string' ||
+      !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) ||
+      ids.has(id)
+    )
+      throw Error('Invalid or duplicate ID: ' + id)
+    ids.add(id)
   }
+}
+
+function validateEventDates({ id, eventDates }: Edition | Call) {
+  if (!eventDates) return
+  const { start, end } = eventDates
+  if (
+    ![start, end].every(
+      (day) => typeof day === 'string' && day.length === 10 && validDate(day),
+    ) ||
+    end < start
+  ) {
+    throw Error('Invalid attendance dates for ' + id)
+  }
+}
+
+export function validateCatalog(data = directory) {
+  for (const records of [data.venues, data.editions, data.calls])
+    validateIds(records)
   for (const venue of data.venues) {
     const sources = new Set<string>()
     for (const rating of venue.ratings ?? []) {
@@ -103,10 +139,13 @@ export function validateCatalog(data = directory) {
     }
   }
   for (const edition of data.editions) {
+    validateEventDates(edition)
     if (!data.venues.some((venue) => venue.id === edition.venue))
       throw Error('Missing host for ' + edition.id)
   }
   for (const call of data.calls) {
+    validateEventDates(call)
+    validateIds(call.milestones)
     if (call.workshop && call.fullResearchPaper)
       throw Error('Host full-paper designation on a workshop: ' + call.id)
     if (!data.editions.some((edition) => edition.id === call.edition))

@@ -57,7 +57,7 @@ test('closed calls require explicit inclusion and order from most recently close
   const dated = (id: string, date: string): Call => ({
     ...regular,
     id,
-    milestones: [{ label: 'Paper', date, kind: 'required' }],
+    milestones: [{ id: 'paper', label: 'Paper', date, kind: 'required' }],
   })
   const records = [
     { ...regular, id: 'unknown', milestones: [] },
@@ -89,17 +89,19 @@ test('date bounds use the next eligible round and skip published future openings
     ...calls[0],
     milestones: [
       {
+        id: 'winter-abstract',
         round: 'Winter',
         label: 'Abstract',
         kind: 'required',
         date: '2026-11-01',
       },
-      { round: 'Spring', label: 'Paper', kind: 'required', date: '2027-03-15' },
+      { id: 'spring-paper', round: 'Spring', label: 'Paper', kind: 'required', date: '2027-03-15' },
     ],
   }
   const params = query('from=2027-03-15&to=2027-03-15')
   assert.deepEqual(searchCalls(params, now, [round]), [round])
   round.milestones.push({
+    id: 'spring-opens',
     kind: 'opens',
     label: 'Spring opens',
     date: '2027-01-01T10:00:00Z',

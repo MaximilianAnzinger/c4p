@@ -1,0 +1,8 @@
+**
+!package.json
+!package-lock.json
+!feed/
+!feed/*.ts
+!feed/Dockerfile
+!src/
+!src/calendar.ts
