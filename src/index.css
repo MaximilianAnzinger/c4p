@@ -543,3 +543,139 @@ footer a {
     margin-bottom: 18px;
   }
 }
+.host-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.host-link:hover {
+  text-decoration: underline;
+}
+.status {
+  color: #51438c;
+  font-weight: 600;
+}
+.conference-page {
+  padding-top: 32px;
+}
+.conference-page .back {
+  margin-top: 0;
+}
+.conference-page h1 {
+  margin-bottom: 14px;
+}
+.conference-filter {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  max-width: 460px;
+  margin-bottom: 20px;
+}
+.conference-filter input,
+input[type='search'],
+.field input,
+.field select {
+  background: white;
+  border: 1px solid #d5d4df;
+  border-radius: 9px;
+  color: var(--ink);
+  padding: 10px 12px;
+  min-height: 42px;
+  width: 100%;
+  margin-top: 6px;
+}
+.catalog-list {
+  padding: 0;
+  margin: 15px 0 28px;
+  list-style: none;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.catalog-item + .catalog-item {
+  border-top: 1px solid var(--line);
+}
+.catalog-link {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 15px;
+  padding: 18px 22px;
+}
+.catalog-link:hover,
+.catalog-link:focus-visible {
+  background: #f5f3fc;
+}
+.catalog-name {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.edition-meta,
+.call-status {
+  font-size: 13px;
+  color: var(--muted);
+}
+.call-status {
+  margin-inline-start: auto;
+}
+.conference-page h2 {
+  margin-top: 25px;
+}
+.conference-page .source-link {
+  justify-content: flex-start;
+}
+.conference-page .section-heading h2 {
+  margin: 0;
+}
+.conference-page a:not(.catalog-link, .back):hover {
+  text-decoration: underline;
+}
+.catalog-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-right: 20px;
+}
+.catalog-item .catalog-link {
+  flex: 1;
+}
+.edition-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+a.edition-meta {
+  color: var(--accent);
+}
+@media (max-width: 620px) {
+  .catalog-item {
+    display: block;
+    padding: 0 16px 13px;
+  }
+  .catalog-item .catalog-link {
+    padding: 14px 0 4px;
+    display: grid;
+  }
+  .catalog-item .edition-meta,
+  .catalog-item .call-status {
+    display: inline-flex;
+    margin-top: 3px;
+  }
+}
+@media (max-width: 580px) {
+  .bar-inner {
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding-block: 9px;
+  }
+  .bar-inner nav {
+    gap: 2px;
+    flex-wrap: wrap;
+  }
+  .bar-inner nav a {
+    padding: 9px 10px;
+    font-size: 13px;
+  }
+}

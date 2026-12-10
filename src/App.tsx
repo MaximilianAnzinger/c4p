@@ -20,7 +20,15 @@ import {
 } from 'react-router-dom'
 import { useEffect } from 'react'
 import { Badge } from './components/ui/badge'
-import { callPath, calls, context, displayDate } from './catalog'
+import {
+  callPath,
+  calls,
+  context,
+  displayDate,
+  editionPath,
+  callStatus,
+} from './catalog'
+import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
 import type { Call } from './catalog'
 
 function Header() {
@@ -37,6 +45,7 @@ function Header() {
           <NavLink to="/" end>
             Discover
           </NavLink>
+          <NavLink to="/conferences/">Conferences</NavLink>
         </nav>
       </div>
     </header>
@@ -115,7 +124,11 @@ export function CallRow({ call }: { call: Call }) {
         </div>
       </div>
       <div className="row-deadline">
-        <small>{milestone?.label ?? 'Submission deadline'}</small>
+        <small>
+          {callStatus(call) === 'Closed'
+            ? 'Closed'
+            : (milestone?.label ?? 'Submission deadline')}
+        </small>
         <strong>
           {milestone ? displayDate(milestone.date) : 'To be announced'}
         </strong>
@@ -137,7 +150,10 @@ function CallPage() {
         <ArrowLeft /> Call directory
       </Link>
       <div className="detail-heading">
-        <span className="venue-name">{name}</span>
+        <Link className="venue-name host-link" to={editionPath(edition)}>
+          {call.workshop ? 'Hosted by ' : ''}
+          {name} <ChevronRight size={13} />
+        </Link>
         <h1>{call.title}</h1>
         <p className="full-name">{venue.name}</p>
         <div className="row-meta">
@@ -147,9 +163,10 @@ function CallPage() {
           </span>
           <span>
             <CalendarDays />
-            {edition.eventDates}
+            {call.eventDates ?? edition.eventDates}
           </span>
-          <span>{edition.format}</span>
+          <span>{call.attendance ?? edition.format}</span>
+          <strong className="status">{callStatus(call)}</strong>
         </div>
       </div>
       <div className="detail-grid">
@@ -264,6 +281,12 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/calls/:id/" element={<CallPage />} />
+          <Route path="/conferences/" element={<ConferenceDirectory />} />
+          <Route path="/conferences/:venueId/" element={<VenuePage />} />
+          <Route
+            path="/conferences/:venueId/:editionId/"
+            element={<EditionPage />}
+          />
           <Route path="*" element={<Missing />} />
         </Routes>
       </main>

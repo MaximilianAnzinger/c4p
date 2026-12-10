@@ -20,6 +20,9 @@ export type Call = {
   id: string
   edition: string
   title: string
+  workshop?: boolean
+  attendance?: string
+  eventDates?: string
   type: string
   topics: string[]
   summary: string
@@ -35,8 +38,27 @@ export type Call = {
 export type Directory = { venues: Venue[]; editions: Edition[]; calls: Call[] }
 export const { venues, editions, calls } = directory
 export const callPath = (call: Call) => '/calls/' + call.id + '/'
+export const venuePath = (venue: Venue) => '/conferences/' + venue.id + '/'
+export const editionPath = (edition: Edition) =>
+  '/conferences/' + edition.venue + '/' + edition.id + '/'
+export function callStatus(call: Call, now = Date.now()) {
+  const deadlines = call.milestones.filter((m) => m.kind === 'required')
+  if (!deadlines.length) return 'Deadline to be announced'
+  const first = Math.min(
+    ...deadlines.map((m) =>
+      Date.parse(m.date.length === 10 ? m.date + 'T23:59:59-12:00' : m.date),
+    ),
+  )
+  return now > first ? 'Closed' : 'Open'
+}
 export function pagePaths() {
-  return ['/', ...calls.map(callPath)]
+  return [
+    '/',
+    '/conferences/',
+    ...venues.map(venuePath),
+    ...editions.map(editionPath),
+    ...calls.map(callPath),
+  ]
 }
 
 export function context(call: Call) {
