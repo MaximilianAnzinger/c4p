@@ -6,16 +6,40 @@ export const directory: Directory = {
       id: 'iticse',
       acronym: 'ITiCSE',
       name: 'Conference on Innovation and Technology in Computer Science Education',
+      ratings: [
+        {
+          system: 'ICORE',
+          value: 'B',
+          round: '2026',
+          url: 'https://portal.core.edu.au/conf-ranks/126/',
+        },
+      ],
     },
     {
       id: 'icer',
       acronym: 'ICER',
       name: 'ACM Conference on International Computing Education Research',
+      ratings: [
+        {
+          system: 'ICORE',
+          value: 'A',
+          round: '2026',
+          url: 'https://portal.core.edu.au/conf-ranks/872/',
+        },
+      ],
     },
     {
       id: 'aied',
       acronym: 'AIED',
       name: 'International Conference on Artificial Intelligence in Education',
+      ratings: [
+        {
+          system: 'ICORE',
+          value: 'A',
+          round: '2026',
+          url: 'https://portal.core.edu.au/conf-ranks/1961/',
+        },
+      ],
     },
   ],
   editions: [
@@ -68,6 +92,7 @@ export const directory: Directory = {
   calls: [
     {
       id: 'iticse-2027-computing-education-research',
+      fullResearchPaper: true,
       edition: 'iticse-2027',
       title: 'Computing education research',
       type: 'Research paper',
@@ -159,6 +184,7 @@ export const directory: Directory = {
     },
     {
       id: 'iticse-2026-computing-education-research',
+      fullResearchPaper: true,
       edition: 'iticse-2026',
       title: 'Computing education research',
       type: 'Research paper',
@@ -229,6 +255,7 @@ export const directory: Directory = {
     },
     {
       id: 'icer-2026-research-papers',
+      fullResearchPaper: true,
       edition: 'icer-2026',
       title: 'Research papers',
       type: 'Research paper',
@@ -261,6 +288,7 @@ export const directory: Directory = {
     },
     {
       id: 'icer-2027-research-papers',
+      fullResearchPaper: true,
       edition: 'icer-2027',
       title: 'Research papers',
       type: 'Research paper',

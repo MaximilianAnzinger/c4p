@@ -1,6 +1,7 @@
 import { calls, context } from './catalog.ts'
 import type { Call } from './catalog.ts'
 import { deadlineState, validDate } from './deadlines.ts'
+import { matchesRatings } from './ratings.ts'
 
 export function validRange(params: URLSearchParams) {
   const from = params.get('from')
@@ -33,13 +34,15 @@ export function searchCalls(
   const topic = params.get('topic')
   const type = params.get('type')
   const includeClosed = params.get('closed') === '1'
+  const ratings = new Set(params.getAll('rating').filter(Boolean))
 
   const matches = []
   for (const call of records) {
     if (topic && !call.topics.includes(topic)) continue
     if (type && call.type !== type) continue
+    const { name, venue } = context(call)
+    if (!matchesRatings(venue, ratings)) continue
     if (tokens.length) {
-      const { name, venue } = context(call)
       const terms = words(
         [
           name,
