@@ -1,0 +1,5 @@
+node_modules/
+dist/
+.prerender/
+*.tsbuildinfo
+.DS_Store

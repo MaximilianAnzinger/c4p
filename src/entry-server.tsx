@@ -1,0 +1,14 @@
+import { renderToString } from 'react-dom/server'
+import { StaticRouter } from 'react-router-dom'
+import App from './App'
+export { pagePaths, validateCatalog } from './catalog'
+
+export function renderPage(path: string) {
+  const base = import.meta.env.BASE_URL
+  const location = base + path.slice(1)
+  return renderToString(
+    <StaticRouter basename={base} location={location}>
+      <App />
+    </StaticRouter>,
+  )
+}
