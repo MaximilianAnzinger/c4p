@@ -51,6 +51,7 @@ export function callStatus(call: Call, now = Date.now()) {
 export function pagePaths() {
   return [
     '/',
+    '/search/',
     '/conferences/',
     ...venues.map(venuePath),
     ...editions.map(editionPath),
