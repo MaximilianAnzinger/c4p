@@ -1,3 +1,4 @@
+import { VenueRatings } from './VenueRatings'
 import { useNow } from './Clock'
 import { useState } from 'react'
 import {
@@ -107,6 +108,7 @@ export function VenuePage() {
         <h1>{venue.acronym}</h1>
         <p className="full-name">{venue.name}</p>
       </header>
+      <VenueRatings venue={venue} />
       <div className="section-heading">
         <h2>Editions</h2>
       </div>
@@ -167,6 +169,7 @@ export function EditionPage() {
           </a>
         </div>
       </header>
+      <VenueRatings venue={venue} />
       <div className="section-heading">
         <h2>Submission tracks</h2>
       </div>

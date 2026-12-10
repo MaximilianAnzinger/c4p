@@ -1,3 +1,4 @@
+import { CallRatings } from './VenueRatings'
 import {
   Search,
   ArrowLeft,
@@ -186,6 +187,7 @@ function CallPage() {
               ))}
             </div>
           </section>
+          <CallRatings call={call} />
           <section className="panel">
             <div className="panel-title">
               <FileText />
@@ -250,10 +252,11 @@ function Missing() {
 }
 
 export default function App() {
-  const { pathname } = useLocation()
+  const { pathname, hash } = useLocation()
   useEffect(() => {
-    if (!window.location.hash) window.scrollTo(0, 0)
-  }, [pathname])
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo(0, 0)
+  }, [pathname, hash])
   return (
     <>
       <a href="#main" className="skip">

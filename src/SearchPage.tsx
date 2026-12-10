@@ -2,12 +2,20 @@ import { useState } from 'react'
 import { Check, Link2, Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { CallRow } from './CallRow'
-import { calls } from './catalog'
+import { calls, venues } from './catalog'
+import { ratingKey, ratingOptions } from './ratings'
 import { useNow } from './Clock'
 import { searchCalls, validRange } from './search'
 
 const topics = [...new Set(calls.flatMap((call) => call.topics))].sort()
 const types = [...new Set(calls.map((call) => call.type))].sort()
+
+const systems = ratingOptions(venues)
+const listedRatings = new Set(
+  systems.flatMap(({ system, values }) =>
+    values.map((value) => ratingKey({ system, value })),
+  ),
+)
 
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
@@ -15,18 +23,26 @@ export function SearchPage() {
   const [manualLink, setManualLink] = useState('')
   const results = searchCalls(params, useNow())
   const query = params.toString()
-  function update(key: string, value: string) {
-    const next = new URLSearchParams(params)
-    if (value) next.set(key, value)
-    else next.delete(key)
+  const selectedRatings = params.getAll('rating')
+  function apply(next: URLSearchParams) {
     setParams(next, { replace: true, preventScrollReset: true })
     setCopied('')
     setManualLink('')
   }
+  function toggleRating(key: string, checked: boolean) {
+    const next = new URLSearchParams(params)
+    if (checked) next.append('rating', key)
+    else next.delete('rating', key)
+    apply(next)
+  }
+  function update(key: string, value: string) {
+    const next = new URLSearchParams(params)
+    if (value) next.set(key, value)
+    else next.delete(key)
+    apply(next)
+  }
   function clear() {
-    setParams({}, { replace: true, preventScrollReset: true })
-    setCopied('')
-    setManualLink('')
+    apply(new URLSearchParams())
   }
   async function share() {
     const url = window.location.href
@@ -137,6 +153,42 @@ export function SearchPage() {
                 Enter a valid date range with the start on or before the end.
               </p>
             )}
+          </fieldset>
+          <fieldset className="rating-filters">
+            <legend>Venue rating</legend>
+            {systems.map(({ system, values }) => (
+              <fieldset className="rating-system" key={system}>
+                <legend>{system}</legend>
+                <div>
+                  {values.map((value) => {
+                    const key = ratingKey({ system, value })
+                    return (
+                      <label className="checkbox" key={key}>
+                        <input
+                          type="checkbox"
+                          aria-label={system + ' · ' + value}
+                          checked={selectedRatings.includes(key)}
+                          onChange={(e) => toggleRating(key, e.target.checked)}
+                        />
+                        {value}
+                      </label>
+                    )
+                  })}
+                </div>
+              </fieldset>
+            ))}
+            {selectedRatings
+              .filter((key) => !listedRatings.has(key))
+              .map((key) => (
+                <label className="checkbox" key={key}>
+                  <input
+                    type="checkbox"
+                    checked
+                    onChange={() => toggleRating(key, false)}
+                  />
+                  {key} (unavailable)
+                </label>
+              ))}
           </fieldset>
           <label className="checkbox">
             <input

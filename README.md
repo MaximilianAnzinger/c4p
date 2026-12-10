@@ -15,3 +15,9 @@ To run the Chromium search smoke test, install the browser once with `npx playwr
 Select **GitHub Actions** as the source in the repository’s **Settings → Pages**. Merging to `main` builds and publishes the directory at `https://maximiliananzinger.github.io/c4p/`. Each public route has its own HTML file, so a shared link can be opened or refreshed directly.
 
 The application code is licensed under the [MIT License](LICENSE).
+
+## Venue ratings
+
+Each recorded rating identifies the venue, rating system, original grade, ranking round, and publisher's source. Ratings from different systems can be selected together in search. The directory uses individually verified venue records.
+
+For CORE/ICORE, show grades alongside the conference and its full-length, fully refereed research papers. A workshop, poster, or other contribution can match its host's rating. Its listing links to the rated host by name. See the [publisher’s reporting and usage guidance](https://portal.core.edu.au/about.html). The application license covers the code. Ranking systems and third-party material retain their original attribution.

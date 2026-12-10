@@ -1,3 +1,4 @@
+import { CallRatings } from './VenueRatings'
 import { CalendarDays, ChevronRight, MapPin } from 'lucide-react'
 import { Link, useLocation } from 'react-router-dom'
 import { Badge } from './components/ui/badge'
@@ -48,6 +49,7 @@ export function CallRow({ call }: { call: Call }) {
             </Badge>
           ))}
         </div>
+        <CallRatings call={call} compact />
       </div>
       <div className="row-deadline">
         <small>

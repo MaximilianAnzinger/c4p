@@ -1,8 +1,20 @@
 import { directory } from './data/directory.ts'
+import { ratingSystemId } from './ratings.ts'
 import { deadlineInstant, deadlineState, validDate } from './deadlines.ts'
 export { displayDate, validDate } from './deadlines.ts'
 
-export type Venue = { id: string; acronym: string; name: string }
+export type Rating = {
+  system: string
+  value: string
+  round: string
+  url: string
+}
+export type Venue = {
+  id: string
+  acronym: string
+  name: string
+  ratings?: Rating[]
+}
 export type Edition = {
   id: string
   venue: string
@@ -25,6 +37,7 @@ export type Call = {
   edition: string
   title: string
   workshop?: boolean
+  fullResearchPaper?: boolean
   attendance?: string
   eventDates?: string
   type: string
@@ -74,11 +87,28 @@ export function validateCatalog(data = directory) {
       ids.add(id)
     }
   }
+  for (const venue of data.venues) {
+    const sources = new Set<string>()
+    for (const rating of venue.ratings ?? []) {
+      if (
+        [rating.system, rating.value, rating.round, rating.url].some(
+          (field) => !field || field !== field.trim(),
+        )
+      )
+        throw Error('Incomplete or untrimmed rating for ' + venue.id)
+      const source = ratingSystemId(rating.system)
+      if (sources.has(source))
+        throw Error('Duplicate rating system for ' + venue.id)
+      sources.add(source)
+    }
+  }
   for (const edition of data.editions) {
     if (!data.venues.some((venue) => venue.id === edition.venue))
       throw Error('Missing host for ' + edition.id)
   }
   for (const call of data.calls) {
+    if (call.workshop && call.fullResearchPaper)
+      throw Error('Host full-paper designation on a workshop: ' + call.id)
     if (!data.editions.some((edition) => edition.id === call.edition))
       throw Error('Missing edition for ' + call.id)
     if (!validDate(call.checked) || call.checked.length !== 10)
@@ -112,6 +142,9 @@ export function validateCatalog(data = directory) {
     }
   }
   for (const url of [
+    ...data.venues.flatMap(
+      (venue) => venue.ratings?.map((rating) => rating.url) ?? [],
+    ),
     ...data.editions.map((e) => e.url),
     ...data.calls.flatMap((c) => [c.cfp, c.submit, c.dateSource]),
   ]) {
