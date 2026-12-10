@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Paperfold — folded 4</title>
+  <g transform="translate(1)">
+    <path fill="#46379b" d="M33 25l12-10v40l-12 6Z"/>
+    <path fill="#7560d0" d="M33 4h15L16 41 2 37Z"/>
+    <path fill="#4a399e" d="M2 37l14-3 5.6 9.5L6 47Z"/>
+    <path fill="#9584e5" d="M16 34.2 59 30l-9 12.6L6 47Z"/>
+  </g>
+</svg>
