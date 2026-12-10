@@ -1,3 +1,4 @@
+import { useNow } from './Clock'
 import { useState } from 'react'
 import {
   ArrowLeft,
@@ -132,6 +133,7 @@ export function VenuePage() {
 }
 
 export function EditionPage() {
+  const now = useNow()
   const { venueId, editionId } = useParams()
   const venue = venues.find((item) => item.id === venueId)
   const edition = editions.find(
@@ -176,7 +178,7 @@ export function EditionPage() {
                 <strong className="catalog-name">{call.title}</strong>
                 <span>{call.type}</span>
               </Link>
-              <span className="call-status">{callStatus(call)}</span>
+              <span className="call-status">{callStatus(call, now)}</span>
             </li>
           ))}
         </ul>
