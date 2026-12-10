@@ -1,0 +1,27 @@
+name: Report a correction
+description: Flag an incorrect detail on an existing call.
+labels: ["cfp-data"]
+body:
+  - type: input
+    id: call
+    attributes:
+      label: Affected C4P call URL
+      description: The call page fills this in when you choose “Report a correction.”
+      placeholder: https://maximiliananzinger.github.io/c4p/calls/
+    validations:
+      required: true
+  - type: textarea
+    id: change
+    attributes:
+      label: What changed?
+      placeholder: The organizer extended the abstract deadline to…
+    validations:
+      required: true
+  - type: input
+    id: source
+    attributes:
+      label: Official source URL
+      description: Link to the organizer's update, or to the ranking publisher for a venue rating correction.
+      placeholder: https://
+    validations:
+      required: true

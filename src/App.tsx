@@ -1,3 +1,4 @@
+import { correctionUrl, suggestCallUrl, repositoryUrl } from './contributions'
 import { CallRatings } from './VenueRatings'
 import {
   Search,
@@ -9,6 +10,8 @@ import {
   ChevronRight,
   FileText,
   Layers3,
+  Plus,
+  Flag,
   MapPin,
 } from 'lucide-react'
 import {
@@ -46,6 +49,10 @@ function Header() {
           <NavLink to="/search/">Search</NavLink>
           <NavLink to="/conferences/">Conferences</NavLink>
         </nav>
+        <a className="button secondary nav-action" href={suggestCallUrl}>
+          <Plus size={15} aria-hidden="true" />
+          Suggest a call
+        </a>
       </div>
     </header>
   )
@@ -233,6 +240,10 @@ function CallPage() {
               </>
             )}
           </div>
+          <a className="report-link" href={correctionUrl(call)}>
+            <Flag size={14} aria-hidden="true" />
+            Report a correction <ArrowUpRight size={13} aria-hidden="true" />
+          </a>
         </aside>
       </div>
     </>
@@ -284,7 +295,7 @@ export default function App() {
           <span>
             <Layers3 size={15} /> C4P
           </span>
-          <a href="https://github.com/MaximilianAnzinger/c4p">
+          <a href={repositoryUrl}>
             GitHub <ArrowUpRight size={14} />
           </a>
         </div>

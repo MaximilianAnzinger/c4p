@@ -1,0 +1,15 @@
+name: Suggest a call
+description: Share an official conference call for manuscripts.
+labels: ["cfp-data"]
+body:
+  - type: markdown
+    attributes:
+      value: Use the conference or call name as the issue title. A maintainer will check the call and fill in the submission details.
+  - type: input
+    id: source
+    attributes:
+      label: Official call URL
+      description: Link to the organizer's announcement or track page.
+      placeholder: https://
+    validations:
+      required: true

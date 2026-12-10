@@ -1044,3 +1044,45 @@ a.edition-meta {
 .venue-ratings {
   margin: 0 0 20px;
 }
+.bar-inner nav {
+  margin-left: auto;
+}
+.button.nav-action {
+  padding: 9px 13px;
+  font-size: 13px;
+}
+.report-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 5px 0;
+  color: var(--accent);
+  font-size: 13px;
+}
+.report-link:hover {
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+@media (max-width: 625px) {
+  .bar-inner {
+    display: grid;
+    grid-template-areas: 'brand action' 'nav nav';
+    grid-template-columns: 1fr auto;
+    gap: 4px;
+    padding-block: 9px;
+  }
+  .brand {
+    grid-area: brand;
+    width: fit-content;
+  }
+  .button.nav-action {
+    grid-area: action;
+  }
+  .bar-inner nav {
+    grid-area: nav;
+    margin: 0;
+  }
+  .bar-inner nav a {
+    padding: 7px 10px;
+  }
+}
