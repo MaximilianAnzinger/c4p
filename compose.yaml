@@ -1,0 +1,10 @@
+services:
+  calendar:
+    build:
+      context: .
+      dockerfile: feed/Dockerfile
+    ports:
+      - "127.0.0.1:8080:8080"
+    environment:
+      CATALOG_URL: ${CATALOG_URL:-https://maximiliananzinger.github.io/c4p/calendar/v1.json}
+    restart: unless-stopped

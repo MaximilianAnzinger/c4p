@@ -10,12 +10,14 @@ import {
 } from '../src/deadlines.ts'
 
 const abstract: Milestone = {
+  id: 'abstract',
   label: 'Abstract registration',
   kind: 'required',
   date: '2027-01-11T23:59:00-12:00',
   zone: 'AoE',
 }
 const paper: Milestone = {
+  id: 'paper',
   label: 'Paper',
   kind: 'required',
   date: '2027-01-18T17:00:00+01:00',
@@ -114,6 +116,7 @@ test('a named round with unpublished cutoffs stays announced after another round
 
 test('a later round becomes actionable precisely when the organizer opens it', () => {
   const opening: Milestone = {
+    id: 'spring-opens',
     label: 'Spring submissions open',
     date: '2027-03-01T10:00:00Z',
     zone: 'UTC',

@@ -2,6 +2,7 @@ import { renderToString } from 'react-dom/server'
 import { StaticRouter } from 'react-router-dom'
 import App from './App'
 export { pagePaths, validateCatalog } from './catalog'
+export { calendarEvents } from './calendar-data'
 
 export function renderPage(path: string) {
   const base = import.meta.env.BASE_URL
