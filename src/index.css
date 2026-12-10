@@ -77,7 +77,6 @@ main {
   gap: 26px;
 }
 .brand,
-.brand-icon,
 nav,
 .button,
 .row-meta,
@@ -86,27 +85,9 @@ nav,
 .topics,
 .panel-title,
 .source-link,
-footer span,
 footer a {
   display: inline-flex;
   align-items: center;
-}
-.brand {
-  gap: 10px;
-  font-size: 26px;
-  letter-spacing: -0.08em;
-  font-weight: 720;
-}
-.brand-icon {
-  width: 37px;
-  height: 37px;
-  border-radius: 11px;
-  background: #28213f;
-  color: white;
-  justify-content: center;
-}
-.brand-icon svg {
-  stroke-width: 1.75;
 }
 nav {
   gap: 8px;
@@ -450,7 +431,6 @@ footer .shell {
   justify-content: space-between;
   font-size: 12px;
 }
-footer span,
 footer a {
   gap: 6px;
 }

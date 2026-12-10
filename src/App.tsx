@@ -9,7 +9,6 @@ import {
   CalendarDays,
   ChevronRight,
   FileText,
-  Layers3,
   Plus,
   Flag,
   MapPin,
@@ -32,15 +31,14 @@ import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
 import { CallRow } from './CallRow'
 import { SearchPage } from './SearchPage'
 
+const paperfoldLogo = `${import.meta.env.BASE_URL}paperfold.svg`
+
 function Header() {
   return (
     <header className="topbar">
       <div className="shell bar-inner">
         <Link className="brand" to="/" aria-label="C4P home">
-          <span className="brand-icon">
-            <Layers3 size={21} />
-          </span>
-          C4P
+          <img src={paperfoldLogo} width={87} height={32} alt="" />
         </Link>
         <nav aria-label="Primary">
           <NavLink to="/" end>
@@ -292,9 +290,7 @@ export default function App() {
       </Clock>
       <footer>
         <div className="shell">
-          <span>
-            <Layers3 size={15} /> C4P
-          </span>
+          <img src={paperfoldLogo} width={60} height={22} alt="C4P" />
           <a href={repositoryUrl}>
             GitHub <ArrowUpRight size={14} />
           </a>
