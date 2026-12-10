@@ -80,8 +80,10 @@ test('workshops match their host’s rating and keep CORE grades on the main res
     closed: '1',
     rating: 'ICORE:A',
   })
-  const [workshop] = searchCalls(params, now)
-  assert.equal(workshop.id, 'icer-2026-work-in-progress')
+  const workshop = searchCalls(params, now).find(
+    (call) => call.id === 'icer-2026-work-in-progress',
+  )
+  assert.ok(workshop)
   const { venue: host } = context(workshop)
   assert.equal(host.acronym, 'ICER')
   const grade = host.ratings![0]

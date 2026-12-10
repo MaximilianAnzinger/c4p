@@ -23,6 +23,7 @@ export type Edition = {
   eventDates: string
   format: string
   url: string
+  submissionNote?: string
 }
 export type Milestone = {
   label: string
