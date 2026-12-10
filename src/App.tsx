@@ -1,5 +1,5 @@
 import {
-  ArrowDown,
+  Search,
   ArrowLeft,
   ArrowRight,
   ArrowUpRight,
@@ -23,16 +23,10 @@ import { Clock, useNow } from './Clock'
 import { deadlineState } from './deadlines'
 import { KeyDates } from './KeyDates'
 import { Badge } from './components/ui/badge'
-import {
-  callPath,
-  calls,
-  context,
-  displayDate,
-  editionPath,
-  callStatus,
-} from './catalog'
+import { calls, context, displayDate, editionPath, callStatus } from './catalog'
 import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
-import type { Call } from './catalog'
+import { CallRow } from './CallRow'
+import { SearchPage } from './SearchPage'
 
 function Header() {
   return (
@@ -48,6 +42,7 @@ function Header() {
           <NavLink to="/" end>
             Discover
           </NavLink>
+          <NavLink to="/search/">Search</NavLink>
           <NavLink to="/conferences/">Conferences</NavLink>
         </nav>
       </div>
@@ -94,9 +89,9 @@ function Home() {
             Find a conference for your research. Explore submission tracks,
             deadlines, and requirements.
           </p>
-          <a className="button light" href="#directory">
-            Browse calls <ArrowDown size={16} />
-          </a>
+          <Link className="button light" to="/search/">
+            Search calls <Search size={16} />
+          </Link>
         </div>
       </div>
       <section id="directory" className="directory">
@@ -139,63 +134,12 @@ function Home() {
   )
 }
 
-export function CallRow({ call }: { call: Call }) {
-  const { edition, name } = context(call)
-  const { milestone, status, round } = deadlineState(call, useNow())
-  return (
-    <article className="call-row">
-      <div className="date-tile" aria-hidden="true">
-        {milestone ? (
-          <>
-            <small>
-              {new Date(
-                milestone.date.slice(0, 10) + 'T00:00:00Z',
-              ).toLocaleString('en-GB', { month: 'short', timeZone: 'UTC' })}
-            </small>
-            <strong>{Number(milestone.date.slice(8, 10))}</strong>
-          </>
-        ) : (
-          <CalendarDays />
-        )}
-      </div>
-      <div className="call-identity">
-        <span className="venue-name">{name}</span>
-        <h3>
-          <Link to={callPath(call)}>{call.title}</Link>
-        </h3>
-        <div className="row-meta">
-          <span>
-            <MapPin />
-            {edition.location}
-          </span>
-          <span>{call.type}</span>
-        </div>
-        <div className="topics">
-          {call.topics.map((topic) => (
-            <Badge key={topic} className="tag">
-              {topic}
-            </Badge>
-          ))}
-        </div>
-      </div>
-      <div className="row-deadline">
-        <small>
-          {status === 'Closed'
-            ? 'Closed'
-            : (round ? round + ' · ' : '') +
-              (milestone?.label ?? 'Submission deadline')}
-        </small>
-        <strong>
-          {milestone ? displayDate(milestone.date) : 'To be announced'}
-        </strong>
-      </div>
-      <ChevronRight className="row-arrow" size={18} aria-hidden="true" />
-    </article>
-  )
-}
-
 function CallPage() {
   const now = useNow()
+  const { state } = useLocation()
+  const fromSearch =
+    typeof state?.search === 'string' &&
+    (state.search === '' || state.search.startsWith('?'))
   const { id } = useParams()
   const call = calls.find((c) => c.id === id)
   if (!call) return <Missing />
@@ -203,8 +147,8 @@ function CallPage() {
   return (
     <>
       <title>{`${call.title} · ${name} · C4P`}</title>
-      <Link className="back" to="/">
-        <ArrowLeft /> Call directory
+      <Link className="back" to={fromSearch ? '/search/' + state.search : '/'}>
+        <ArrowLeft /> {fromSearch ? 'Search results' : 'Call directory'}
       </Link>
       <div className="detail-heading">
         <Link className="venue-name host-link" to={editionPath(edition)}>
@@ -321,6 +265,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Home />} />
             <Route path="/calls/:id/" element={<CallPage />} />
+            <Route path="/search/" element={<SearchPage />} />
             <Route path="/conferences/" element={<ConferenceDirectory />} />
             <Route path="/conferences/:venueId/" element={<VenuePage />} />
             <Route
