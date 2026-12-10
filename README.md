@@ -12,7 +12,7 @@ Install Node.js 24 or later, then run `npm ci` and `npm run dev`. Open the local
 
 Run `npm test` for the tests. Run `npm run build` to typecheck the application, validate the curated records, and generate static HTML in `dist/`. Use `npm run preview` to browse the production build.
 
-To run the Chromium search smoke test, install the browser once with `npx playwright install --only-shell chromium`. After building, run `npm run test:browser`. The test starts its own production preview of `dist/`.
+To run the Chromium tests, install the browser once with `npx playwright install --only-shell chromium`. After building, run `npm run test:browser`. The tests start a production preview of `dist/`. After deployment, the Pages workflow verifies the live directory, shared searches, direct track URLs and GitHub reporting links. To repeat that check, run `C4P_PAGES_URL=https://maximiliananzinger.github.io/c4p/ npm run test:browser -- e2e/release.spec.ts`.
 
 ## Publishing
 
@@ -25,3 +25,5 @@ The application code is licensed under the [MIT License](LICENSE).
 Each recorded rating identifies the venue, rating system, original grade, ranking round, and publisher's source. Ratings from different systems can be selected together in search. The directory uses individually verified venue records.
 
 For CORE/ICORE, show grades alongside the conference and its full-length, fully refereed research papers. A workshop, poster, or other contribution can match its host's rating. Its listing links to the rated host by name. See the [publisher’s reporting and usage guidance](https://portal.core.edu.au/about.html). The application license covers the code. Ranking systems and third-party material retain their original attribution.
+
+The China Computer Federation (CCF) also limits its conference recommendations to full or regular papers at the listed venue. Other tracks link to the host’s ratings. [CCF 2026 selection and scope](https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml)
