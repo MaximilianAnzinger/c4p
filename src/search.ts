@@ -62,7 +62,11 @@ export function searchCalls(
     const state = deadlineState(call, now)
     if (!includeClosed && state.status === 'Closed') continue
     if (from || to) {
-      if (state.milestone?.kind !== 'required') continue
+      if (
+        state.status === 'Opens later' ||
+        state.milestone?.kind !== 'required'
+      )
+        continue
       // The form uses the organizer's calendar day, which can differ from UTC.
       const day = state.milestone.date.slice(0, 10)
       if ((from && day < from) || (to && day > to)) continue

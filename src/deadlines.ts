@@ -71,7 +71,7 @@ export function formatMilestoneDate(milestone: Milestone) {
 }
 
 export function deadlineState(
-  call: Pick<Call, 'milestones'>,
+  call: Pick<Call, 'milestones' | 'awaitingOpening'>,
   now = Date.now(),
 ): DeadlineState {
   const rounds = new Map<string | undefined, Milestone[]>()
@@ -92,6 +92,7 @@ export function deadlineState(
   const states: DeadlineState[] = []
   for (const [round, milestones] of rounds) {
     const opening = milestones.find((milestone) => milestone.kind === 'opens')
+    const waitingForPortal = call.awaitingOpening && !opening
     if (opening && deadlineInstant(opening) > now) {
       states.push({
         status: 'Opens later',
@@ -105,12 +106,17 @@ export function deadlineState(
       .filter((milestone) => milestone.kind === 'required')
       .sort((a, b) => deadlineInstant(a) - deadlineInstant(b))
     if (!cutoff) {
-      states.push({ status: 'Deadline to be announced', round })
+      states.push({
+        status: waitingForPortal ? 'Opens later' : 'Deadline to be announced',
+        round,
+      })
       continue
     }
     const instant = deadlineInstant(cutoff)
+    let status: DeadlineState['status'] = 'Closed'
+    if (now <= instant) status = waitingForPortal ? 'Opens later' : 'Open'
     states.push({
-      status: now <= instant ? 'Open' : 'Closed',
+      status,
       round,
       milestone: cutoff,
       instant,
@@ -123,6 +129,8 @@ export function deadlineState(
     states.find((state) => state.status === 'Open') ??
     states.find((state) => state.status === 'Opens later') ??
     states.find((state) => state.status === 'Deadline to be announced') ??
-    states.at(-1) ?? { status: 'Deadline to be announced' }
+    states.at(-1) ?? {
+      status: call.awaitingOpening ? 'Opens later' : 'Deadline to be announced',
+    }
   )
 }

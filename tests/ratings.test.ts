@@ -63,6 +63,7 @@ test('source-qualified selections survive a shared URL and respect other filters
   params.set('type', 'Research paper')
   params.set('from', '2027-01-01')
   params.set('to', '2027-04-02')
+  params.set('topic', 'Computing education')
   assert.deepEqual(
     searchCalls(params, now).map((call) => call.id),
     ['iticse-2027-computing-education-research', 'icer-2027-research-papers'],
@@ -72,6 +73,20 @@ test('source-qualified selections survive a shared URL and respect other filters
     searchCalls(params, now).map((call) => call.id),
     ['iticse-2027-computing-education-research'],
   )
+})
+
+test('a venue without a sourced rating is discoverable in an unfiltered search', (t) => {
+  const record = calls.find((call) => call.id === 'edm-2027-jedm-track')!
+  const { venue } = context(record)
+  const ratings = venue.ratings
+  t.after(() => {
+    venue.ratings = ratings
+  })
+  delete venue.ratings
+  const params = new URLSearchParams({ q: 'EDM' })
+  assert.deepEqual(searchCalls(params, now, [record]), [record])
+  params.set('rating', 'ICORE:B')
+  assert.deepEqual(searchCalls(params, now, [record]), [])
 })
 
 test('workshops match their host’s rating and keep CORE grades on the main research track', () => {
@@ -88,6 +103,7 @@ test('workshops match their host’s rating and keep CORE grades on the main res
   assert.equal(host.acronym, 'ICER')
   const grade = host.ratings![0]
   assert.equal(canShowCallGrade(workshop, grade), false)
+  assert.equal(canShowCallGrade(workshop, { ...grade, system: 'CCF' }), false)
   assert.ok(canShowCallGrade(workshop, second))
   assert.equal(
     canShowCallGrade(

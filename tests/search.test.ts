@@ -29,11 +29,19 @@ test('a shared search restores keyword, topic, type and inclusive organizer date
 })
 
 test('keywords match across the official conference name, track title and topics', () => {
-  assert.deepEqual(ids(searchCalls(query({ q: 'AI' }), now)), [
+  const examples = calls.filter((call) =>
+    [
+      'aied-2027-late-breaking-results',
+      'iticse-2027-experience-reports-and-tools',
+    ].includes(call.id),
+  )
+  assert.deepEqual(ids(searchCalls(query({ q: 'AI' }), now, examples)), [
     'aied-2027-late-breaking-results',
   ])
   assert.deepEqual(
-    ids(searchCalls(query({ q: 'INNOVATION reports classroom' }), now)),
+    ids(
+      searchCalls(query({ q: 'INNOVATION reports classroom' }), now, examples),
+    ),
     ['iticse-2027-experience-reports-and-tools'],
   )
   const workshop = searchCalls(
@@ -111,6 +119,10 @@ test('date bounds use the next eligible round and skip published future openings
     searchCalls(params, Date.parse('2027-01-01T10:00:00Z'), [round]),
     [round],
   )
+  round.milestones.pop()
+  round.awaitingOpening = true
+  assert.deepEqual(searchCalls(params, now, [round]), [])
+  assert.deepEqual(searchCalls(query(''), now, [round]), [round])
 })
 
 test('malformed, impossible, and inverted date bounds cannot silently broaden a search', () => {

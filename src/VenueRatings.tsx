@@ -39,6 +39,18 @@ export function VenueRatings({ venue }: { venue: Venue }) {
           </a>
         </p>
       )}
+      {ratings.some((rating) => rating.system === 'CCF') && (
+        <p className="source-note">
+          CCF’s recommendation covers full or regular papers at the listed
+          conference.{' '}
+          <a
+            className="rating-link"
+            href="https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml"
+          >
+            CCF selection guidance
+          </a>
+        </p>
+      )}
     </section>
   )
 }
@@ -72,10 +84,7 @@ export function CallRatings({
         </div>
       )}
       {direct.length < ratings.length && (
-        <Link
-          className="rating-link"
-          to={editionPath(edition) + '#ratings'}
-        >
+        <Link className="rating-link" to={editionPath(edition) + '#ratings'}>
           {call.workshop ? 'Host venue ratings' : 'Conference ratings'} ·{' '}
           {venue.acronym}
         </Link>

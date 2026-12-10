@@ -142,10 +142,25 @@ test('a later round becomes actionable precisely when the organizer opens it', (
   assert.throws(() => validateCatalog(data), /Invalid round opening/)
 })
 
+test('a published cutoff does not open a call whose submission portal is explicitly pending', () => {
+  const call = { awaitingOpening: true, milestones: [paper] }
+  const cutoff = deadlineInstant(paper)
+  assert.equal(deadlineState(call, cutoff - 60_000).status, 'Opens later')
+  assert.equal(deadlineState(call, cutoff + 60_000).status, 'Closed')
+  assert.equal(
+    deadlineState({ ...call, awaitingOpening: false }, cutoff).status,
+    'Open',
+  )
+  assert.equal(deadlineState({ ...call, milestones: [] }).status, 'Opens later')
+})
+
 test('verified calls exercise mandatory registration, a closed workshop and an unannounced deadline', () => {
   const now = Date.parse('2026-12-10')
   const lookup = (id: string) =>
-    deadlineState(calls.find((call) => call.id === id)!, now)
+    deadlineState(
+      calls.find((call) => call.id === id)!,
+      now,
+    )
   assert.equal(
     lookup('iticse-2027-computing-education-research').milestone?.label,
     'Required abstract (up to 250 words)',
@@ -155,7 +170,10 @@ test('verified calls exercise mandatory registration, a closed workshop and an u
     'Deadline to be announced',
   )
   assert.equal(
-    deadlineState(calls.find((call) => call.workshop)!, now).status,
+    deadlineState(
+      calls.find((call) => call.workshop)!,
+      now,
+    ).status,
     'Closed',
   )
 })

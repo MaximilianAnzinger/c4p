@@ -39,6 +39,7 @@ export type Call = {
   title: string
   workshop?: boolean
   fullResearchPaper?: boolean
+  awaitingOpening?: boolean
   attendance?: string
   eventDates?: string
   type: string

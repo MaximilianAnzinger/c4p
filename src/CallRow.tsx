@@ -53,6 +53,7 @@ export function CallRow({ call }: { call: Call }) {
       </div>
       <div className="row-deadline">
         <small>
+          {status === 'Opens later' && 'Opens later · '}
           {status === 'Closed'
             ? 'Closed'
             : (round ? round + ' · ' : '') +
