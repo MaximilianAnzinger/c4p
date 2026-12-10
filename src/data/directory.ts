@@ -317,6 +317,13 @@ export const directory: Directory = {
           kind: 'required',
         },
         { label: 'Notification', date: '2027-05-28', kind: 'information' },
+        {
+          label: 'Conditional revisions due',
+          date: '2027-06-11T23:59:00-12:00',
+          zone: 'AoE',
+          kind: 'information',
+        },
+        { label: 'Revision decision', date: '2027-06-21', kind: 'information' },
         { label: 'Final version', date: '2027-07-02', kind: 'information' },
       ],
       cfp: 'https://2027.icer.acm.org/track/icer-2027-papers',

@@ -2,6 +2,10 @@
 
 C4P is a static directory of conference manuscript calls. Researchers can browse the directory and follow permanent links to individual tracks.
 
+## Contributing
+
+Use **Suggest a call** on the site to send a conference name and its official CFP. Use **Report a correction** on any call page to identify a change. Maintainers can find submitted leads in the [CFP data queue](https://github.com/MaximilianAnzinger/c4p/issues?q=is%3Aissue%20is%3Aopen%20label%3Acfp-data). See the [curation workflow](CONTRIBUTING.md) to verify and publish an update.
+
 ## Local development
 
 Install Node.js 24 or later, then run `npm ci` and `npm run dev`. Open the local URL ending in `/c4p/`.
