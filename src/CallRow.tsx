@@ -12,6 +12,11 @@ export function CallRow({ call }: { call: Call }) {
   const fromSearch = pathname.replace(/\/$/, '') === '/search'
   const { edition, name } = context(call)
   const { milestone, status, round } = deadlineState(call, useNow())
+  const undatedLabel = call.rollingPresentationThrough
+    ? status === 'Closed'
+      ? 'Presentation opportunity ended'
+      : 'Rolling submissions'
+    : 'To be announced'
   return (
     <article className="call-row">
       <div className="date-tile" aria-hidden="true">
@@ -57,10 +62,12 @@ export function CallRow({ call }: { call: Call }) {
           {status === 'Closed'
             ? 'Closed'
             : (round ? round + ' · ' : '') +
-              (milestone?.label ?? 'Submission deadline')}
+              (call.rollingPresentationThrough
+                ? 'Submission schedule'
+                : (milestone?.label ?? 'Submission deadline'))}
         </small>
         <strong>
-          {milestone ? displayDate(milestone.date) : 'To be announced'}
+          {milestone ? displayDate(milestone.date) : undatedLabel}
         </strong>
       </div>
       <ChevronRight className="row-arrow" size={18} aria-hidden="true" />

@@ -39,10 +39,13 @@ function dateOnlyOffset(zone?: string) {
   throw Error('Include an explicit timestamp and UTC offset for zone ' + zone)
 }
 
-export function deadlineInstant(milestone: Pick<Milestone, 'date' | 'zone'>) {
+export function deadlineInstant(
+  milestone: Pick<Milestone, 'date' | 'zone'> & { kind?: Milestone['kind'] },
+) {
   if (milestone.date.length !== 10) return Date.parse(milestone.date)
+  const time = milestone.kind === 'opens' ? '00:00:00.000' : '23:59:59.999'
   return Date.parse(
-    `${milestone.date}T23:59:59.999${dateOnlyOffset(milestone.zone)}`,
+    `${milestone.date}T${time}${dateOnlyOffset(milestone.zone)}`,
   )
 }
 
@@ -51,6 +54,10 @@ export function formatMilestoneDate(milestone: Milestone) {
   if (milestone.date.length === 10) {
     if (milestone.kind === 'information') return day
     const zone = milestone.zone === 'AoE' ? 'AoE (UTC−12)' : milestone.zone
+    if (milestone.kind === 'opens')
+      return zone
+        ? `${day} · Start of day ${zone} (opening time assumed)`
+        : `${day} · Start of day AoE (UTC−12, opening time and zone assumed)`
     return `${day} · End of day ${zone ?? 'AoE (UTC−12, assumed)'}`
   }
   const offset = milestone.date.slice(19)
@@ -71,9 +78,16 @@ export function formatMilestoneDate(milestone: Milestone) {
 }
 
 export function deadlineState(
-  call: Pick<Call, 'milestones' | 'awaitingOpening'>,
+  call: Pick<
+    Call,
+    'milestones' | 'awaitingOpening' | 'rollingPresentationThrough'
+  >,
   now = Date.now(),
 ): DeadlineState {
+  if (call.rollingPresentationThrough) {
+    const end = deadlineInstant({ date: call.rollingPresentationThrough })
+    return now <= end ? { status: 'Open' } : { status: 'Closed', instant: end }
+  }
   const rounds = new Map<string | undefined, Milestone[]>()
   for (const milestone of call.milestones) {
     if (

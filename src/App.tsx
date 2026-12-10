@@ -72,7 +72,8 @@ function Home() {
   const listed = rows
     .filter((row) => row.status === selected)
     .sort((a, b) => {
-      const delta = (a.instant ?? 0) - (b.instant ?? 0)
+      const undated = selected === 'Open' ? Infinity : 0
+      const delta = (a.instant ?? undated) - (b.instant ?? undated)
       return (
         (selected === 'Closed' ? -delta : delta) ||
         a.call.title.localeCompare(b.call.title)
@@ -150,6 +151,7 @@ function CallPage() {
   const call = calls.find((c) => c.id === id)
   if (!call) return <Missing />
   const { edition, venue, name } = context(call)
+  const status = callStatus(call, now)
   return (
     <>
       <title>{`${call.title} · ${name} · C4P`}</title>
@@ -173,7 +175,7 @@ function CallPage() {
             {call.eventDates ?? edition.eventDates}
           </span>
           <span>{call.attendance ?? edition.format}</span>
-          <strong className="status">{callStatus(call, now)}</strong>
+          <strong className="status">{status}</strong>
         </div>
       </div>
       <div className="detail-grid">
@@ -207,7 +209,7 @@ function CallPage() {
               }).map(([k, v]) => (
                 <div key={k}>
                   <dt>{k}</dt>
-                  <dd>{v ?? 'Not published'}</dd>
+                  <dd>{v ?? 'See official call'}</dd>
                 </div>
               ))}
             </dl>
@@ -219,7 +221,7 @@ function CallPage() {
               <CalendarDays />
               <h2>Key dates</h2>
             </div>
-            <KeyDates call={call} />
+            <KeyDates call={call} closed={status === 'Closed'} />
             <a className="button primary wide" href={call.cfp}>
               Official call for papers <ArrowUpRight size={16} />
             </a>
@@ -230,11 +232,11 @@ function CallPage() {
             )}
           </section>
           <div className="source-note">
-            Verified {displayDate(call.checked)}
+            Sources checked {displayDate(call.checked)}
             {call.dateSource && (
               <>
                 {' '}
-                · <a href={call.dateSource}>Official dates</a>
+                · <a href={call.dateSource}>Date source</a>
               </>
             )}
           </div>

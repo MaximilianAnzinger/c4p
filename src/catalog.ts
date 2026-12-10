@@ -40,6 +40,8 @@ export type Call = {
   workshop?: boolean
   fullResearchPaper?: boolean
   awaitingOpening?: boolean
+  // Archive a rolling presentation opportunity when eligibility ends, or at the end of the edition.
+  rollingPresentationThrough?: string
   attendance?: string
   eventDates?: string
   type: string
@@ -115,6 +117,16 @@ export function validateCatalog(data = directory) {
       throw Error('Missing edition for ' + call.id)
     if (!validDate(call.checked) || call.checked.length !== 10)
       throw Error('Invalid date for ' + call.id)
+    if (
+      call.rollingPresentationThrough !== undefined &&
+      (!validDate(call.rollingPresentationThrough) ||
+        call.rollingPresentationThrough.length !== 10 ||
+        call.awaitingOpening ||
+        call.milestones.some(
+          (m) => m.kind === 'required' || m.kind === 'opens',
+        ))
+    )
+      throw Error('Invalid rolling presentation for ' + call.id)
     for (const milestone of call.milestones) {
       if (!validDate(milestone.date)) throw Error('Invalid date for ' + call.id)
       if (milestone.kind === 'opens') {
@@ -122,7 +134,6 @@ export function validateCatalog(data = directory) {
           (other) => other.round === milestone.round,
         )
         if (
-          milestone.date.length === 10 ||
           sameRound.some(
             (other) =>
               other !== milestone &&
