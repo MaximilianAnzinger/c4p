@@ -143,6 +143,9 @@ export function EditionPage() {
   )
   if (!venue || !edition) return <ConferenceNotFound />
   const tracks = calls.filter((call) => call.edition === edition.id)
+  const previous = editionsFor(venue.id).find(
+    (item) => item.year < edition.year,
+  )
   const name = `${venue.acronym} ${edition.year}`
 
   return (
@@ -173,6 +176,16 @@ export function EditionPage() {
       <div className="section-heading">
         <h2>Submission tracks</h2>
       </div>
+      {edition.submissionNote && (
+        <p className="source-note">
+          {edition.submissionNote}{' '}
+          {previous && (
+            <Link to={editionPath(previous)}>
+              Browse {venue.acronym} {previous.year} calls
+            </Link>
+          )}
+        </p>
+      )}
       {tracks.length ? (
         <ul className="catalog-list">
           {tracks.map((call) => (
