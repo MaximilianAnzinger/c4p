@@ -1,0 +1,161 @@
+import assert from 'node:assert/strict'
+import test from 'node:test'
+import { calls, validateCatalog } from '../src/catalog.ts'
+import type { Milestone } from '../src/catalog.ts'
+import { directory } from '../src/data/directory.ts'
+import {
+  deadlineInstant,
+  deadlineState,
+  formatMilestoneDate,
+} from '../src/deadlines.ts'
+
+const abstract: Milestone = {
+  label: 'Abstract registration',
+  kind: 'required',
+  date: '2027-01-11T23:59:00-12:00',
+  zone: 'AoE',
+}
+const paper: Milestone = {
+  label: 'Paper',
+  kind: 'required',
+  date: '2027-01-18T17:00:00+01:00',
+}
+
+test('a mandatory registration limits new authors even when the paper remains due later', () => {
+  const call = { milestones: [paper, abstract] }
+  const cutoff = Date.parse('2027-01-12T11:59:00Z')
+  assert.equal(deadlineInstant(abstract), cutoff)
+  assert.equal(deadlineState(call, cutoff - 60_000).milestone, abstract)
+  assert.equal(deadlineState(call, cutoff).status, 'Open')
+  assert.equal(deadlineState(call, cutoff + 60_000).status, 'Closed')
+})
+
+test('optional registration leaves the paper deadline in force', () => {
+  const call = {
+    milestones: [{ ...abstract, kind: 'optional' as const }, paper],
+  }
+  const state = deadlineState(call, Date.parse('2027-01-15'))
+  assert.equal(state.status, 'Open')
+  assert.equal(state.milestone, paper)
+  assert.equal(state.instant, Date.parse('2027-01-18T16:00:00Z'))
+  assert.equal(formatMilestoneDate(paper), '18 Jan 2027 · 17:00 UTC+01:00')
+})
+
+test('date-only cutoffs include the last millisecond of the AoE date and disclose the fallback', () => {
+  const dated: Milestone = { ...paper, date: '2027-04-15' }
+  const call = { milestones: [dated] }
+  const last = Date.parse('2027-04-16T11:59:59.999Z')
+  assert.equal(deadlineInstant(dated), last)
+  assert.equal(deadlineState(call, last).status, 'Open')
+  assert.equal(deadlineState(call, last + 1).status, 'Closed')
+  assert.match(formatMilestoneDate(dated), /End of day AoE.*assumed/)
+  assert.match(formatMilestoneDate({ ...dated, kind: 'optional' }), /assumed/)
+  assert.equal(
+    formatMilestoneDate({ ...dated, zone: 'AoE' }),
+    '15 Apr 2027 · End of day AoE (UTC−12)',
+  )
+  assert.equal(
+    formatMilestoneDate({ ...dated, kind: 'information' }),
+    '15 Apr 2027',
+  )
+  assert.equal(
+    deadlineInstant({ ...dated, zone: 'UTC' }),
+    Date.parse('2027-04-15T23:59:59.999Z'),
+  )
+})
+
+test('a verified extension replaces the original cutoff and can reopen a round', () => {
+  const extended = {
+    ...paper,
+    previousDate: paper.date,
+    date: '2027-01-25T17:00:00+01:00',
+  }
+  const duringExtension = Date.parse('2027-01-21')
+  assert.equal(
+    deadlineState({ milestones: [paper] }, duringExtension).status,
+    'Closed',
+  )
+  assert.equal(
+    deadlineState({ milestones: [extended] }, duringExtension).status,
+    'Open',
+  )
+  const data = structuredClone(directory)
+  data.calls[0].milestones = [extended]
+  validateCatalog(data)
+  for (const invalid of ['2027-02-31', extended.date, '2027-02-02']) {
+    extended.previousDate = invalid
+    assert.throws(() => validateCatalog(data), /Invalid previous deadline/)
+  }
+})
+
+test('sorts eligible rounds by each first mandatory cutoff and preserves the last closed round', () => {
+  const first = { ...abstract, round: 'Winter' }
+  const last = { ...abstract, date: '2027-03-15', round: 'Spring' }
+  const call = { milestones: [last, { ...paper, round: 'Winter' }, first] }
+  assert.equal(deadlineState(call, Date.parse('2027-01-01')).round, 'Winter')
+  assert.equal(deadlineState(call, Date.parse('2027-02-01')).round, 'Spring')
+  const after = deadlineState(call, Date.parse('2027-04-01'))
+  assert.equal(after.status, 'Closed')
+  assert.equal(after.milestone, last)
+})
+
+test('a named round with unpublished cutoffs stays announced after another round closes', () => {
+  const call = {
+    milestones: [
+      { ...abstract, round: 'Winter' },
+      { ...paper, round: 'Spring', kind: 'information' as const },
+    ],
+  }
+  assert.equal(
+    deadlineState(call, Date.parse('2027-02-01')).status,
+    'Deadline to be announced',
+  )
+})
+
+test('a later round becomes actionable precisely when the organizer opens it', () => {
+  const opening: Milestone = {
+    label: 'Spring submissions open',
+    date: '2027-03-01T10:00:00Z',
+    zone: 'UTC',
+    kind: 'opens',
+    round: 'Spring',
+  }
+  const cutoff: Milestone = { ...paper, date: '2027-03-15', round: 'Spring' }
+  const call = {
+    milestones: [{ ...abstract, round: 'Winter' }, cutoff, opening],
+  }
+  const at = deadlineInstant(opening)
+  assert.equal(deadlineState(call, Date.parse('2027-01-01')).round, 'Winter')
+  assert.deepEqual(deadlineState(call, at - 1), {
+    status: 'Opens later',
+    round: 'Spring',
+    milestone: opening,
+    instant: at,
+  })
+  assert.equal(deadlineState(call, at).status, 'Open')
+  assert.equal(deadlineState(call, at).milestone, cutoff)
+  assert.equal(formatMilestoneDate(opening), '1 Mar 2027 · 10:00 UTC')
+  const data = structuredClone(directory)
+  data.calls[0].milestones = call.milestones
+  validateCatalog(data)
+  opening.date = '2027-03-01'
+  assert.throws(() => validateCatalog(data), /Invalid round opening/)
+})
+
+test('verified calls exercise mandatory registration, a closed workshop and an unannounced deadline', () => {
+  const now = Date.parse('2026-12-10')
+  const lookup = (id: string) =>
+    deadlineState(calls.find((call) => call.id === id)!, now)
+  assert.equal(
+    lookup('iticse-2027-computing-education-research').milestone?.label,
+    'Required abstract (up to 250 words)',
+  )
+  assert.equal(
+    lookup('aied-2027-late-breaking-results').status,
+    'Deadline to be announced',
+  )
+  assert.equal(
+    deadlineState(calls.find((call) => call.workshop)!, now).status,
+    'Closed',
+  )
+})

@@ -1,4 +1,6 @@
 import { directory } from './data/directory.ts'
+import { deadlineInstant, deadlineState, validDate } from './deadlines.ts'
+export { displayDate, validDate } from './deadlines.ts'
 
 export type Venue = { id: string; acronym: string; name: string }
 export type Edition = {
@@ -14,7 +16,9 @@ export type Milestone = {
   label: string
   date: string
   zone?: string
-  kind: 'required' | 'optional' | 'information'
+  round?: string
+  previousDate?: string
+  kind: 'required' | 'optional' | 'information' | 'opens'
 }
 export type Call = {
   id: string
@@ -42,14 +46,7 @@ export const venuePath = (venue: Venue) => '/conferences/' + venue.id + '/'
 export const editionPath = (edition: Edition) =>
   '/conferences/' + edition.venue + '/' + edition.id + '/'
 export function callStatus(call: Call, now = Date.now()) {
-  const deadlines = call.milestones.filter((m) => m.kind === 'required')
-  if (!deadlines.length) return 'Deadline to be announced'
-  const first = Math.min(
-    ...deadlines.map((m) =>
-      Date.parse(m.date.length === 10 ? m.date + 'T23:59:59-12:00' : m.date),
-    ),
-  )
-  return now > first ? 'Closed' : 'Open'
+  return deadlineState(call, now).status
 }
 export function pagePaths() {
   return [
@@ -65,19 +62,6 @@ export function context(call: Call) {
   const edition = editions.find((item) => item.id === call.edition)!
   const venue = venues.find((item) => item.id === edition.venue)!
   return { edition, venue, name: venue.acronym + ' ' + edition.year }
-}
-
-export function validDate(value: string) {
-  const shape =
-    /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/
-  const day = value.slice(0, 10)
-  const date = new Date(day + 'T00:00:00Z')
-  return (
-    shape.test(value) &&
-    Number.isFinite(Date.parse(value)) &&
-    Number.isFinite(date.getTime()) &&
-    date.toISOString().slice(0, 10) === day
-  )
 }
 
 export function validateCatalog(data = directory) {
@@ -96,12 +80,35 @@ export function validateCatalog(data = directory) {
   for (const call of data.calls) {
     if (!data.editions.some((edition) => edition.id === call.edition))
       throw Error('Missing edition for ' + call.id)
-    if (
-      !validDate(call.checked) ||
-      call.checked.length !== 10 ||
-      call.milestones.some((m) => !validDate(m.date))
-    )
+    if (!validDate(call.checked) || call.checked.length !== 10)
       throw Error('Invalid date for ' + call.id)
+    for (const milestone of call.milestones) {
+      if (!validDate(milestone.date)) throw Error('Invalid date for ' + call.id)
+      if (milestone.kind === 'opens') {
+        const sameRound = call.milestones.filter(
+          (other) => other.round === milestone.round,
+        )
+        if (
+          milestone.date.length === 10 ||
+          sameRound.some(
+            (other) =>
+              other !== milestone &&
+              (other.kind === 'opens' ||
+                (other.kind === 'required' &&
+                  deadlineInstant(other) < deadlineInstant(milestone))),
+          )
+        )
+          throw Error('Invalid round opening for ' + call.id)
+      }
+      if (milestone.kind !== 'information') deadlineInstant(milestone)
+      if (
+        milestone.previousDate !== undefined &&
+        (!validDate(milestone.previousDate) ||
+          deadlineInstant({ ...milestone, date: milestone.previousDate }) >=
+            deadlineInstant(milestone))
+      )
+        throw Error('Invalid previous deadline for ' + call.id)
+    }
   }
   for (const url of [
     ...data.editions.map((e) => e.url),
@@ -110,13 +117,4 @@ export function validateCatalog(data = directory) {
     if (url !== undefined && new URL(url).protocol !== 'https:')
       throw Error('Expected HTTPS source: ' + url)
   }
-}
-
-export function displayDate(date: string, month: 'short' | 'long' = 'short') {
-  return new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month,
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(new Date(date.slice(0, 10) + 'T00:00:00Z'))
 }

@@ -1,0 +1,128 @@
+import type { Call, Milestone } from './catalog.ts'
+
+type DeadlineState = {
+  status: 'Open' | 'Opens later' | 'Closed' | 'Deadline to be announced'
+  milestone?: Milestone
+  instant?: number
+  round?: string
+}
+
+export function validDate(value: string) {
+  const shape =
+    /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/
+  const day = value.slice(0, 10)
+  const date = new Date(day + 'T00:00:00Z')
+  return (
+    shape.test(value) &&
+    Number.isFinite(Date.parse(value)) &&
+    Number.isFinite(date.getTime()) &&
+    date.toISOString().slice(0, 10) === day
+  )
+}
+
+export function displayDate(date: string, month: 'short' | 'long' = 'short') {
+  return new Intl.DateTimeFormat('en-GB', {
+    day: 'numeric',
+    month,
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(new Date(date.slice(0, 10) + 'T00:00:00Z'))
+}
+
+// For a named regional zone, the curator supplies the local timestamp and
+// the applicable UTC offset, which resolves daylight-saving transitions.
+function dateOnlyOffset(zone?: string) {
+  if (!zone || zone === 'AoE') return '-12:00'
+  if (zone === 'UTC' || zone === 'GMT' || zone === 'Z') return 'Z'
+  const offset = /^(?:UTC|GMT)?([+-](?:[01]\d|2[0-3]):[0-5]\d)$/.exec(zone)
+  if (offset) return offset[1]
+  throw Error('Include an explicit timestamp and UTC offset for zone ' + zone)
+}
+
+export function deadlineInstant(milestone: Pick<Milestone, 'date' | 'zone'>) {
+  if (milestone.date.length !== 10) return Date.parse(milestone.date)
+  return Date.parse(
+    `${milestone.date}T23:59:59.999${dateOnlyOffset(milestone.zone)}`,
+  )
+}
+
+export function formatMilestoneDate(milestone: Milestone) {
+  const day = displayDate(milestone.date)
+  if (milestone.date.length === 10) {
+    if (milestone.kind === 'information') return day
+    const zone = milestone.zone === 'AoE' ? 'AoE (UTC−12)' : milestone.zone
+    return `${day} · End of day ${zone ?? 'AoE (UTC−12, assumed)'}`
+  }
+  const offset = milestone.date.slice(19)
+  const zone = ['Z', '+00:00', '-00:00'].includes(offset)
+    ? 'UTC'
+    : 'UTC' + offset.replace('-', '−')
+  const time =
+    milestone.date.slice(17, 19) !== '00'
+      ? milestone.date.slice(11, 19)
+      : milestone.date.slice(11, 16)
+  const label =
+    milestone.zone &&
+    milestone.zone.replace('-', '−') !== zone &&
+    milestone.zone !== offset
+      ? `${milestone.zone} (${zone})`
+      : zone
+  return `${day} · ${time} ${label}`
+}
+
+export function deadlineState(
+  call: Pick<Call, 'milestones'>,
+  now = Date.now(),
+): DeadlineState {
+  const rounds = new Map<string | undefined, Milestone[]>()
+  for (const milestone of call.milestones) {
+    if (
+      !milestone.round &&
+      milestone.kind !== 'required' &&
+      milestone.kind !== 'opens'
+    ) {
+      // An ungrouped notification can apply to the call as a whole.
+      continue
+    }
+    const round = rounds.get(milestone.round)
+    if (round) round.push(milestone)
+    else rounds.set(milestone.round, [milestone])
+  }
+
+  const states: DeadlineState[] = []
+  for (const [round, milestones] of rounds) {
+    const opening = milestones.find((milestone) => milestone.kind === 'opens')
+    if (opening && deadlineInstant(opening) > now) {
+      states.push({
+        status: 'Opens later',
+        round,
+        milestone: opening,
+        instant: deadlineInstant(opening),
+      })
+      continue
+    }
+    const [cutoff] = milestones
+      .filter((milestone) => milestone.kind === 'required')
+      .sort((a, b) => deadlineInstant(a) - deadlineInstant(b))
+    if (!cutoff) {
+      states.push({ status: 'Deadline to be announced', round })
+      continue
+    }
+    const instant = deadlineInstant(cutoff)
+    states.push({
+      status: now <= instant ? 'Open' : 'Closed',
+      round,
+      milestone: cutoff,
+      instant,
+    })
+  }
+  // Show the earliest actionable round, then the next opening, then unknown
+  // deadlines. Once every round has closed, show its final signup cutoff.
+  states.sort((a, b) => (a.instant ?? Infinity) - (b.instant ?? Infinity))
+  return (
+    states.find((state) => state.status === 'Open') ??
+    states.find((state) => state.status === 'Opens later') ??
+    states.find((state) => state.status === 'Deadline to be announced') ??
+    states.at(-1) ?? { status: 'Deadline to be announced' }
+  )
+}

@@ -18,7 +18,10 @@ import {
   useLocation,
   useParams,
 } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
+import { Clock, useNow } from './Clock'
+import { deadlineState } from './deadlines'
+import { KeyDates } from './KeyDates'
 import { Badge } from './components/ui/badge'
 import {
   callPath,
@@ -53,6 +56,32 @@ function Header() {
 }
 
 function Home() {
+  const now = useNow()
+  const [selected, setSelected] = useState<'Open' | 'Announced' | 'Closed'>(
+    'Open',
+  )
+  const rows = calls.map((call) => {
+    const { status, instant } = deadlineState(call, now)
+    return {
+      call,
+      instant,
+      status: status === 'Open' || status === 'Closed' ? status : 'Announced',
+    }
+  })
+  const listed = rows
+    .filter((row) => row.status === selected)
+    .sort((a, b) => {
+      const delta = (a.instant ?? 0) - (b.instant ?? 0)
+      return (
+        (selected === 'Closed' ? -delta : delta) ||
+        a.call.title.localeCompare(b.call.title)
+      )
+    })
+  const tabs = [
+    { status: 'Open', label: 'Upcoming' },
+    { status: 'Announced', label: 'Announced' },
+    { status: 'Closed', label: 'Closed' },
+  ] as const
   return (
     <>
       <title>C4P · Calls for papers</title>
@@ -73,9 +102,35 @@ function Home() {
       <section id="directory" className="directory">
         <div className="section-heading">
           <h2>Call directory</h2>
+          <div className="segments" role="group" aria-label="Call status">
+            {tabs.map((tab) => (
+              <button
+                key={tab.status}
+                type="button"
+                aria-pressed={tab.status === selected}
+                onClick={() => setSelected(tab.status)}
+              >
+                {tab.label}{' '}
+                <span>
+                  {rows.filter((row) => row.status === tab.status).length}
+                </span>
+              </button>
+            ))}
+          </div>
         </div>
         <div className="call-list">
-          {calls.map((call) => (
+          {!listed.length && (
+            <p className="empty">
+              No{' '}
+              {selected === 'Open'
+                ? 'upcoming'
+                : selected === 'Closed'
+                  ? 'closed'
+                  : 'announced'}{' '}
+              calls are currently listed.
+            </p>
+          )}
+          {listed.map(({ call }) => (
             <CallRow key={call.id} call={call} />
           ))}
         </div>
@@ -86,7 +141,7 @@ function Home() {
 
 export function CallRow({ call }: { call: Call }) {
   const { edition, name } = context(call)
-  const milestone = call.milestones.find((m) => m.kind === 'required')
+  const { milestone, status, round } = deadlineState(call, useNow())
   return (
     <article className="call-row">
       <div className="date-tile" aria-hidden="true">
@@ -125,9 +180,10 @@ export function CallRow({ call }: { call: Call }) {
       </div>
       <div className="row-deadline">
         <small>
-          {callStatus(call) === 'Closed'
+          {status === 'Closed'
             ? 'Closed'
-            : (milestone?.label ?? 'Submission deadline')}
+            : (round ? round + ' · ' : '') +
+              (milestone?.label ?? 'Submission deadline')}
         </small>
         <strong>
           {milestone ? displayDate(milestone.date) : 'To be announced'}
@@ -139,6 +195,7 @@ export function CallRow({ call }: { call: Call }) {
 }
 
 function CallPage() {
+  const now = useNow()
   const { id } = useParams()
   const call = calls.find((c) => c.id === id)
   if (!call) return <Missing />
@@ -166,7 +223,7 @@ function CallPage() {
             {call.eventDates ?? edition.eventDates}
           </span>
           <span>{call.attendance ?? edition.format}</span>
-          <strong className="status">{callStatus(call)}</strong>
+          <strong className="status">{callStatus(call, now)}</strong>
         </div>
       </div>
       <div className="detail-grid">
@@ -211,25 +268,7 @@ function CallPage() {
               <CalendarDays />
               <h2>Key dates</h2>
             </div>
-            {call.milestones.length ? (
-              <ul className="dates">
-                {call.milestones.map((m) => (
-                  <li key={m.label}>
-                    <span>{m.label}</span>
-                    <strong>
-                      {displayDate(m.date)}
-                      {m.date.includes('T') &&
-                        ' · ' +
-                          m.date.slice(11, 16) +
-                          ' ' +
-                          (m.zone ?? m.date.slice(19))}
-                    </strong>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p>Deadline to be announced</p>
-            )}
+            <KeyDates call={call} />
             <a className="button primary wide" href={call.cfp}>
               Official call for papers <ArrowUpRight size={16} />
             </a>
@@ -277,19 +316,21 @@ export default function App() {
         Skip to content
       </a>
       <Header />
-      <main id="main" className="shell">
-        <Routes>
-          <Route path="/" element={<Home />} />
-          <Route path="/calls/:id/" element={<CallPage />} />
-          <Route path="/conferences/" element={<ConferenceDirectory />} />
-          <Route path="/conferences/:venueId/" element={<VenuePage />} />
-          <Route
-            path="/conferences/:venueId/:editionId/"
-            element={<EditionPage />}
-          />
-          <Route path="*" element={<Missing />} />
-        </Routes>
-      </main>
+      <Clock>
+        <main id="main" className="shell">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/calls/:id/" element={<CallPage />} />
+            <Route path="/conferences/" element={<ConferenceDirectory />} />
+            <Route path="/conferences/:venueId/" element={<VenuePage />} />
+            <Route
+              path="/conferences/:venueId/:editionId/"
+              element={<EditionPage />}
+            />
+            <Route path="*" element={<Missing />} />
+          </Routes>
+        </main>
+      </Clock>
       <footer>
         <div className="shell">
           <span>
