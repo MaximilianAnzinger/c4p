@@ -7,8 +7,27 @@ import { icer } from './icer.ts'
 import { icse } from './icse.ts'
 import { iticse } from './iticse.ts'
 import { sigcse } from './sigcse.ts'
+import { aiConferences } from './ai-conferences.ts'
+import { educationConferences } from './education-conferences.ts'
+import { gamesConferences } from './games-conferences.ts'
+import { hciConferences } from './hci-conferences.ts'
+import { softwareEngineeringConferences } from './software-engineering-conferences.ts'
 
-const conferences = [iticse, icer, sigcse, aied, edm, icse, fse, ase]
+const conferences = [
+  iticse,
+  icer,
+  sigcse,
+  aied,
+  edm,
+  icse,
+  fse,
+  ase,
+  aiConferences,
+  educationConferences,
+  gamesConferences,
+  hciConferences,
+  softwareEngineeringConferences,
+]
 
 export const directory: Directory = {
   venues: conferences.flatMap((conference) => conference.venues),

@@ -156,3 +156,27 @@ test('the EDM journal track advances to its January round after the December AoE
     page.getByRole('heading', { name: 'January', exact: true }),
   ).toBeVisible()
 })
+
+test('rolling presentations are discoverable without a fixed deadline and archive with the edition', async ({
+  page,
+}) => {
+  await page.clock.setFixedTime(asOf)
+  await page.goto('search/?q=CSCW')
+  const opportunity = page.getByRole('link', {
+    name: 'Journal papers for presentation',
+  })
+  const row = page.getByRole('article').filter({ has: opportunity })
+  await expect(row).toContainText('Rolling submissions')
+  await page.getByLabel('Through', { exact: true }).fill('2027-10-20')
+  await expect(opportunity).toHaveCount(0)
+  await page.getByLabel('Through', { exact: true }).fill('')
+  await opportunity.click()
+  await expect(
+    page.getByText('Rolling submissions.', { exact: false }),
+  ).toBeVisible()
+  await page.clock.setFixedTime(new Date('2027-10-22T00:00:00Z'))
+  await page.reload()
+  await expect(
+    page.getByText('The presentation opportunity for this edition has ended.'),
+  ).toBeVisible()
+})

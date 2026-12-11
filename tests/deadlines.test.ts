@@ -139,9 +139,29 @@ test('a later round becomes actionable precisely when the organizer opens it', (
   data.calls[0].milestones = call.milestones
   validateCatalog(data)
   opening.date = '2027-03-01'
+  validateCatalog(data)
+  const midnight = Date.parse('2027-03-01T00:00:00Z')
+  assert.equal(deadlineState(call, midnight - 1).status, 'Opens later')
+  assert.equal(deadlineState(call, midnight).status, 'Open')
+  assert.match(formatMilestoneDate(opening), /Start of day UTC.*time assumed/)
+  opening.date = '2027-03-17'
   assert.throws(() => validateCatalog(data), /Invalid round opening/)
 })
 
+test('a rolling presentation has no submission cutoff and is archived after its edition', () => {
+  const rolling = { milestones: [], rollingPresentationThrough: '2027-10-20' }
+  const end = deadlineInstant({ date: rolling.rollingPresentationThrough })
+  assert.deepEqual(deadlineState(rolling, end), { status: 'Open' })
+  assert.deepEqual(deadlineState(rolling, end + 1), {
+    status: 'Closed',
+    instant: end,
+  })
+  const data = structuredClone(directory)
+  Object.assign(data.calls[0], rolling)
+  validateCatalog(data)
+  data.calls[0].milestones = [paper]
+  assert.throws(() => validateCatalog(data), /Invalid rolling presentation/)
+})
 test('a published cutoff does not open a call whose submission portal is explicitly pending', () => {
   const call = { awaitingOpening: true, milestones: [paper] }
   const cutoff = deadlineInstant(paper)
