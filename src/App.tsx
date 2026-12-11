@@ -1,5 +1,5 @@
 import { correctionUrl, suggestCallUrl, repositoryUrl } from './contributions'
-import { CallRatings } from './VenueRatings'
+import { CallRankings, CallTitle, CallTopics, trackTitle } from './CallParts'
 import {
   Search,
   ArrowLeft,
@@ -23,12 +23,11 @@ import {
 } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Clock, useNow } from './Clock'
-import { deadlineState } from './deadlines'
+import { directorySchedule, type DirectoryTab } from './directorySchedule'
 import { KeyDates } from './KeyDates'
-import { Badge } from './components/ui/badge'
 import { calls, context, displayDate, editionPath, callStatus } from './catalog'
 import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
-import { CallRow } from './CallRow'
+import { DateRail } from './DateRail'
 import { SearchPage } from './SearchPage'
 
 const paperfoldLogo = `${import.meta.env.BASE_URL}paperfold.svg`
@@ -58,27 +57,8 @@ function Header() {
 
 function Home() {
   const now = useNow()
-  const [selected, setSelected] = useState<'Open' | 'Announced' | 'Closed'>(
-    'Open',
-  )
-  const rows = calls.map((call) => {
-    const { status, instant } = deadlineState(call, now)
-    return {
-      call,
-      instant,
-      status: status === 'Open' || status === 'Closed' ? status : 'Announced',
-    }
-  })
-  const listed = rows
-    .filter((row) => row.status === selected)
-    .sort((a, b) => {
-      const undated = selected === 'Open' ? Infinity : 0
-      const delta = (a.instant ?? undated) - (b.instant ?? undated)
-      return (
-        (selected === 'Closed' ? -delta : delta) ||
-        a.call.title.localeCompare(b.call.title)
-      )
-    })
+  const [selected, setSelected] = useState<DirectoryTab>('Open')
+  const { counts, groups } = directorySchedule(calls, selected, now)
   const tabs = [
     { status: 'Open', label: 'Upcoming' },
     { status: 'Announced', label: 'Announced' },
@@ -113,29 +93,24 @@ function Home() {
                 onClick={() => setSelected(tab.status)}
               >
                 {tab.label}{' '}
-                <span>
-                  {rows.filter((row) => row.status === tab.status).length}
-                </span>
+                <span>{counts[tab.status]}</span>
               </button>
             ))}
           </div>
         </div>
-        <div className="call-list">
-          {!listed.length && (
-            <p className="empty">
-              No{' '}
-              {selected === 'Open'
-                ? 'upcoming'
-                : selected === 'Closed'
-                  ? 'closed'
-                  : 'announced'}{' '}
-              calls are currently listed.
-            </p>
-          )}
-          {listed.map(({ call }) => (
-            <CallRow key={call.id} call={call} />
-          ))}
-        </div>
+        {groups.length ? (
+          <DateRail groups={groups} />
+        ) : (
+          <p className="call-list empty">
+            No{' '}
+            {selected === 'Open'
+              ? 'upcoming'
+              : selected === 'Closed'
+                ? 'closed'
+                : 'announced'}{' '}
+            calls are currently listed.
+          </p>
+        )}
       </section>
     </>
   )
@@ -154,30 +129,33 @@ function CallPage() {
   const status = callStatus(call, now)
   return (
     <>
-      <title>{`${call.title} · ${name} · C4P`}</title>
+      <title>{`${name} ${trackTitle(call.title)} · C4P`}</title>
       <Link className="back" to={fromSearch ? '/search/' + state.search : '/'}>
         <ArrowLeft /> {fromSearch ? 'Search results' : 'Call directory'}
       </Link>
-      <div className="detail-heading">
-        <Link className="venue-name host-link" to={editionPath(edition)}>
-          {call.workshop ? 'Hosted by ' : ''}
-          {name} <ChevronRight size={13} />
-        </Link>
-        <h1>{call.title}</h1>
-        <p className="full-name">{venue.name}</p>
+      <header className="detail-heading">
+        <CallTitle call={call} detail />
+        <p className="full-name">
+          <Link className="host-link" to={editionPath(edition)}>
+            {call.workshop ? 'Hosted by ' : ''}
+            {venue.name}
+            <ChevronRight size={14} aria-hidden="true" />
+          </Link>
+        </p>
         <div className="row-meta">
           <span>
-            <MapPin />
+            <MapPin aria-hidden="true" />
             {edition.location}
           </span>
           <span>
-            <CalendarDays />
+            <CalendarDays aria-hidden="true" />
             {call.eventDates ?? edition.eventDates}
           </span>
           <span>{call.attendance ?? edition.format}</span>
           <strong className="status">{status}</strong>
         </div>
-      </div>
+        <CallRankings call={call} showUnrated />
+      </header>
       <div className="detail-grid">
         <div>
           <section className="panel">
@@ -186,15 +164,8 @@ function CallPage() {
               <h2>Scope and eligibility</h2>
             </div>
             <p>{call.summary}</p>
-            <div className="topics">
-              {call.topics.map((t) => (
-                <Badge key={t} className="tag">
-                  {t}
-                </Badge>
-              ))}
-            </div>
+            <CallTopics call={call} />
           </section>
-          <CallRatings call={call} />
           <section className="panel">
             <div className="panel-title">
               <FileText />

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Check, Link2, Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
-import { CallRow } from './CallRow'
+import { ComparisonRows } from './ComparisonRows'
 import { calls, venues } from './catalog'
 import { ratingKey, ratingOptions } from './ratings'
 import { useNow } from './Clock'
@@ -22,7 +22,7 @@ export function SearchPage() {
   const [copied, setCopied] = useState('')
   const [manualLink, setManualLink] = useState('')
   const results = searchCalls(params, useNow())
-  const query = params.toString()
+  const hasFilters = params.size > 0
   const selectedRatings = params.getAll('rating')
   function apply(next: URLSearchParams) {
     setParams(next, { replace: true, preventScrollReset: true })
@@ -93,7 +93,7 @@ export function SearchPage() {
               <SlidersHorizontal size={17} />
               Filters
             </h2>
-            {query && (
+            {hasFilters && (
               <button className="text-button" onClick={clear}>
                 Clear all
               </button>
@@ -206,21 +206,18 @@ export function SearchPage() {
               {results.length === 1 ? 'matching call' : 'matching calls'}
             </h2>
           </div>
-          <div className="call-list">
-            {results.map((call) => (
-              <CallRow key={call.id} call={call} />
-            ))}
-            {!results.length && (
-              <div className="empty">
-                <p>No calls match these filters.</p>
-                {query && (
-                  <button className="text-button" onClick={clear}>
-                    Reset search
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          {results.length ? (
+            <ComparisonRows calls={results} />
+          ) : (
+            <div className="call-list empty">
+              <p>No calls match these filters.</p>
+              {hasFilters && (
+                <button className="text-button" onClick={clear}>
+                  Reset search
+                </button>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>

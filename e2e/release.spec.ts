@@ -1,8 +1,25 @@
 import { expect, test } from '@playwright/test'
-import type { Page } from '@playwright/test'
+import type { Locator, Page } from '@playwright/test'
 
 const asOf = new Date('2026-12-10T12:00:00Z')
 const issueForm = 'https://github.com/MaximilianAnzinger/c4p/issues/new'
+
+async function expectWorkshopHostRating(scope: Page | Locator) {
+  const ratings = scope.getByRole('group', { name: 'ICER conference ratings' })
+  const owner = ratings.getByRole('link', { name: 'Host conference · ICER' })
+  await expect(owner).toBeVisible()
+  await expect(owner).toHaveAttribute(
+    'href',
+    /\/conferences\/icer\/icer-2026\/#ratings$/,
+  )
+  const grade = ratings.getByRole('link', { name: /ICORE A \(2026\)/ })
+  await expect(grade).toBeVisible()
+  await expect(grade).toHaveText('ICORE A (2026)')
+  await expect(grade).toHaveAttribute(
+    'href',
+    'https://portal.core.edu.au/conf-ranks/872/',
+  )
+}
 
 async function followReport(page: Page, link: string, template: string) {
   const report = page.getByRole('link', { name: link, exact: true })
@@ -39,6 +56,11 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
     'true',
   )
   const rows = page.getByRole('article')
+  const abstractDeadline = page.getByRole('group', { name: '8 Feb 2027' })
+  for (const title of ['EDM 2027 Full Papers', 'EDM 2027 Short Papers'])
+    await expect(
+      abstractDeadline.getByRole('heading', { name: title, exact: true }),
+    ).toBeVisible()
   const examples = [
     'iticse-2027-computing-education-research',
     'iticse-2027-posters',
@@ -65,12 +87,19 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
   await page.getByLabel('Contribution type').selectOption('Workshop paper')
   await page.getByLabel('ICORE · A', { exact: true }).check()
   await page.getByLabel('Include closed calls').check()
-  const workshopTitle = 'Work in Progress Workshop'
-  const workshop = page.getByRole('link', { name: workshopTitle, exact: true })
+  const table = page.getByRole('table', { name: 'Compare submission calls' })
+  await expect(table.getByRole('columnheader')).toHaveText([
+    'Conference and call',
+    'Venue ratings',
+    'Deadline',
+  ])
+  const workshopTitle = 'ICER 2026 Work in Progress Workshop'
+  const row = table.getByRole('row').filter({
+    has: page.getByRole('heading', { name: workshopTitle, exact: true }),
+  })
+  const workshop = row.getByRole('link', { name: workshopTitle, exact: true })
   await expect(workshop).toBeVisible()
-  await expect(
-    page.getByRole('link', { name: 'Host venue ratings · ICER' }),
-  ).toBeVisible()
+  await expectWorkshopHostRating(row)
   await page
     .context()
     .grantPermissions(['clipboard-read', 'clipboard-write'], {
@@ -81,16 +110,28 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
   const shared = await page.evaluate(() => navigator.clipboard.readText())
   expect(shared).toBe(page.url())
   const direct = new URL((await workshop.getAttribute('href'))!, shared).href
+  await workshop.click()
+  await page.getByRole('link', { name: 'Search results' }).click()
+  await expect(page).toHaveURL(shared)
+  await expect(workshop).toBeVisible()
 
   const colleague = await browser.newPage()
   await colleague.clock.setFixedTime(asOf)
   await colleague.goto(direct)
   await expect(
-    colleague.getByRole('heading', { name: workshopTitle }),
+    colleague.getByRole('heading', {
+      level: 1,
+      name: workshopTitle,
+      exact: true,
+    }),
   ).toBeVisible()
   await expect(
-    colleague.getByRole('link', { name: 'Hosted by ICER 2026' }),
-  ).toBeVisible()
+    colleague.getByRole('link', {
+      name: 'Hosted by ACM Conference on International Computing Education Research',
+      exact: true,
+    }),
+  ).toHaveAttribute('href', /\/conferences\/icer\/icer-2026\/$/)
+  await expectWorkshopHostRating(colleague)
   await followReport(colleague, 'Report a correction', 'correct-call.yml')
   await colleague.goto(shared)
   await expect(colleague.getByRole('searchbox')).toHaveValue('ICER')
@@ -139,16 +180,21 @@ test('the EDM journal track advances to its January round after the December AoE
 }) => {
   await page.clock.setFixedTime(new Date('2026-12-16T11:58:00Z'))
   await page.goto('search/?q=EDM+JEDM')
-  const row = page
-    .getByRole('article')
-    .filter({
-      has: page.getByRole('link', { name: 'JEDM conference journal track' }),
-    })
+  const title = 'EDM 2027 JEDM Conference Journal Track'
+  const row = page.getByRole('row').filter({
+    has: page.getByRole('heading', { name: title, exact: true }),
+  })
   await expect(row).toContainText('15 Dec 2026')
+  await expect(
+    row.getByRole('link', { name: 'Host conference · EDM' }),
+  ).toBeVisible()
+  await expect(row.getByRole('link', { name: /ICORE B \(2026\)/ })).toHaveText(
+    'ICORE B (2026)',
+  )
   await page.clock.setFixedTime(new Date('2026-12-16T12:00:00Z'))
   await page.reload()
   await expect(row).toContainText('15 Jan 2027')
-  await row.getByRole('link', { name: 'JEDM conference journal track' }).click()
+  await row.getByRole('link', { name: title }).click()
   await expect(
     page.getByRole('heading', { name: 'November', exact: true }),
   ).toBeVisible()
@@ -163,9 +209,9 @@ test('rolling presentations are discoverable without a fixed deadline and archiv
   await page.clock.setFixedTime(asOf)
   await page.goto('search/?q=CSCW')
   const opportunity = page.getByRole('link', {
-    name: 'Journal papers for presentation',
+    name: 'CSCW 2027 Journal Papers for Presentation',
   })
-  const row = page.getByRole('article').filter({ has: opportunity })
+  const row = page.getByRole('row').filter({ has: opportunity })
   await expect(row).toContainText('Rolling submissions')
   await page.getByLabel('Through', { exact: true }).fill('2027-10-20')
   await expect(opportunity).toHaveCount(0)
