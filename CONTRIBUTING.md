@@ -4,7 +4,7 @@ Use **Suggest a call** on the website to send the conference or call name and it
 
 ## Review a data report
 
-From this checkout, run `$curate-cfp-data` in Codex or `/curate-cfp-data` in Claude Code to process the open `cfp-data` queue. The skill uses an authenticated GitHub CLI (`gh`), web search and independent reviewer agents to prepare a pull request.
+From this checkout, run `$curate-cfp-data` in Codex or `/curate-cfp-data` in Claude Code to process the open `cfp-data` queue. A report for a conference or any of its tracks triggers a check of all manuscript calls in that edition. The skill uses an authenticated GitHub CLI (`gh`), web search and independent reviewer agents to include the verified additions and corrections in the same data PR.
 
 When organizers explicitly say submissions have yet to open, record their published opening as an `opens` milestone. For a day-only opening, C4P assumes the start of the day in the stated zone, falling back to Anywhere on Earth. If the opening date is unknown, set `awaitingOpening` to `true` and remove it when you verify that submissions have opened. Keep any published cutoff on the record.
 
