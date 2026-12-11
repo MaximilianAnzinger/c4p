@@ -3,6 +3,7 @@ import test from 'node:test'
 import { calls, validateCatalog } from '../src/catalog.ts'
 import type { Milestone } from '../src/catalog.ts'
 import { directory } from '../src/data/directory.ts'
+import { directorySchedule } from '../src/directorySchedule.ts'
 import {
   deadlineInstant,
   deadlineState,
@@ -20,6 +21,33 @@ const paper: Milestone = {
   kind: 'required',
   date: '2027-01-18T17:00:00+01:00',
 }
+
+test('the directory groups organizer dates, then orders calls within each date by cutoff instant', () => {
+  const records = [
+    '2027-02-01T23:59:00-12:00',
+    '2027-02-02T23:59:00+13:00',
+    '2027-02-01T23:59:00Z',
+  ].map((date, index) => ({
+    ...calls[index],
+    milestones: [{ ...paper, date }],
+  }))
+  const open = directorySchedule(records, 'Open', Date.parse('2027-01-31'))
+  const closed = directorySchedule(records, 'Closed', Date.parse('2027-02-04'))
+  assert.deepEqual(
+    open.groups.map(({ key, rows }) => [key, rows.map((row) => row.call.id)]),
+    [
+      ['2027-02-01', [records[2].id, records[0].id]],
+      ['2027-02-02', [records[1].id]],
+    ],
+  )
+  assert.deepEqual(
+    closed.groups.map(({ key, rows }) => [key, rows.map((row) => row.call.id)]),
+    [
+      ['2027-02-02', [records[1].id]],
+      ['2027-02-01', [records[0].id, records[2].id]],
+    ],
+  )
+})
 
 test('a mandatory registration limits new authors even when the paper remains due later', () => {
   const call = { milestones: [paper, abstract] }

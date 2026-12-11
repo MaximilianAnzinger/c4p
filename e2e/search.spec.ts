@@ -1,5 +1,22 @@
 import { expect, test } from '@playwright/test'
 
+test('tapping a mobile comparison row opens the call while its host link opens the ratings', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 750 })
+  await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
+  await page.goto('search/?q=EQualS')
+  const row = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('heading', { name: /^FSE 2027 EQualS/ }) })
+  // Click through the deadline cell to the title link stretched across the row.
+  await row.getByRole('cell').last().click({ force: true })
+  await expect(page).toHaveURL(/\/calls\/fse-2027-equals\/$/)
+  await page.getByRole('link', { name: 'Search results' }).click()
+  await row.getByRole('link', { name: 'Host conference · FSE' }).click()
+  await expect(page).toHaveURL(/\/conferences\/fse\/fse-2027\/#ratings$/)
+})
+
 test('a rapidly typed search survives filter changes, reload, and sharing', async ({
   page,
   browser,

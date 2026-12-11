@@ -1,5 +1,27 @@
 import { expect, test } from '@playwright/test'
 
+test('a later deadline in the same date group keeps keyboard focus when an earlier call closes', async ({
+  page,
+}) => {
+  await page.clock.install({ time: new Date('2027-01-16T07:50:00Z') })
+  await page.clock.pauseAt(new Date('2027-01-16T07:58:55Z'))
+  await page.goto('./')
+  const day = page.getByRole('group', { name: '15 Jan 2027', exact: true })
+  const earlier = day.getByRole('link', {
+    name: 'ITS 2027 Full Papers',
+    exact: true,
+  })
+  const later = day.getByRole('link', {
+    name: 'EDM 2027 JEDM Conference Journal Track',
+    exact: true,
+  })
+  await expect(earlier).toBeVisible()
+  await later.focus()
+  await page.clock.runFor(6000)
+  await expect(earlier).toHaveCount(0)
+  await expect(later).toBeFocused()
+})
+
 test('browse pilot venues and distinguish open tracks from closed calls', async ({
   page,
 }) => {
@@ -43,7 +65,10 @@ test('browse pilot venues and distinguish open tracks from closed calls', async 
     ).toContainText(status)
     await trackLink.click()
     await expect(
-      page.getByRole('heading', { name: track, exact: true }),
+      page.getByRole('heading', {
+        level: 1,
+        name: new RegExp('^' + venue + ' 2027 ' + track + '$', 'i'),
+      }),
     ).toBeVisible()
     await expect(page.getByText(status, { exact: true })).toBeVisible()
     await expect(

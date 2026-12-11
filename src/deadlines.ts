@@ -7,6 +7,37 @@ type DeadlineState = {
   round?: string
 }
 
+export function deadlineSummary(
+  call: Call,
+  { milestone, status, round }: DeadlineState,
+) {
+  if (call.rollingPresentationThrough) {
+    if (status === 'Closed') {
+      const day = call.rollingPresentationThrough
+      return {
+        label: 'Presentation opportunity ended',
+        day,
+        date: displayDate(day),
+      }
+    }
+    return { label: 'Submission schedule', date: 'Rolling submissions' }
+  }
+  const day = milestone?.date.slice(0, 10)
+  const label = [
+    status === 'Opens later' && status,
+    round,
+    milestone?.label ?? 'Submission deadline',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+  return {
+    label: status === 'Closed' ? status : label,
+    day,
+    date: day ? displayDate(day) : 'To be announced',
+  }
+}
+
 export function validDate(value: string) {
   const shape =
     /^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d))?$/

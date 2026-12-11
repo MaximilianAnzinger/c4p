@@ -1,0 +1,127 @@
+.date-rail {
+  container-type: inline-size;
+  border: 1px solid var(--line);
+  border-radius: 15px;
+  overflow: clip;
+  background: var(--paper);
+}
+.rail-day {
+  display: grid;
+  grid-template-columns: 113px minmax(0, 1fr);
+}
+.rail-day + .rail-day,
+.rail-entries article + article {
+  border-top: 1px solid var(--line);
+}
+.rail-stamp {
+  background: #f5f3fa;
+  border-right: 1px solid #e3deee;
+  padding: 18px 10px;
+  text-align: center;
+  color: #50426f;
+  font-size: 11px;
+  font-weight: 580;
+  overflow-wrap: anywhere;
+}
+.rail-stamp time,
+.rail-undated {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.rail-stamp b {
+  font-size: 34px;
+  font-weight: 550;
+  line-height: 1.1;
+  letter-spacing: -0.06em;
+  font-variant-numeric: tabular-nums;
+}
+.rail-short-label {
+  display: none;
+}
+.rail-entries article {
+  position: relative;
+  padding: 18px 42px 18px 25px;
+}
+.rail-entries article::before {
+  content: '';
+  position: absolute;
+  left: -4px;
+  top: 29px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #8c79bc;
+  box-shadow: 0 0 0 3px white;
+}
+.rail-entries article:focus-within,
+.rail-entries article:hover {
+  background: #fcfbff;
+}
+.rail-entries .call-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.rail-entries .call-rankings a {
+  position: relative;
+  z-index: 1;
+}
+.rail-entries .call-meta {
+  margin-top: 3px;
+}
+.rail-entries .call-topics {
+  margin-top: 6px;
+}
+.rail-entries .call-rankings {
+  margin-top: 9px;
+}
+.rail-milestone {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.rail-open {
+  position: absolute;
+  right: 15px;
+  top: 22px;
+  color: #938b9e;
+  pointer-events: none;
+}
+@container (max-width: 620px) {
+  .rail-day {
+    grid-template-columns: 66px minmax(0, 1fr);
+  }
+  .rail-entries article {
+    padding: 15px 20px 16px 14px;
+  }
+  .rail-entries .call-title {
+    font-size: 18px;
+  }
+  .rail-stamp {
+    padding-inline: 5px;
+  }
+  .rail-stamp b {
+    font-size: 26px;
+  }
+  .rail-undated-label {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .rail-short-label {
+    display: inline;
+  }
+  .rail-open {
+    right: 3px;
+    top: 19px;
+    width: 14px;
+  }
+}
