@@ -108,7 +108,7 @@ export const ase: Directory = {
     {
       id: 'ase-2027-research-papers',
       edition: 'ase-2027',
-      checked,
+      checked: '2026-12-11',
       title: 'Research papers',
       type: 'Research paper',
       fullResearchPaper: true,
@@ -128,6 +128,7 @@ export const ase: Directory = {
       awaitingOpening: true,
       cfp: host + '/track/ase-2027/ase-2027-research-track',
       submit: 'https://ase2027.hotcrp.com/',
+      dateSource: host + '/dates/ase-2027',
       milestones: [
         due('Required title and abstract', '2027-03-04'),
         due('Full paper', '2027-03-10T23:59:59-12:00'),
@@ -136,7 +137,7 @@ export const ase: Directory = {
         info('Initial notification', '2027-06-10'),
         info('Major revision for invited authors', '2027-07-08'),
         info('Decision on major revisions', '2027-07-27'),
-        info('Final version', '2027-08-11'),
+        info('Final version', '2027-08-11T23:59:59-12:00'),
       ],
     },
     {
