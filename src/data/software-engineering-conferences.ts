@@ -96,6 +96,39 @@ const easePaper = {
   length: tenPlusTwo,
   format: 'Anonymous PDF in the ACM sigconf proceedings format.',
 }
+const ecsa = {
+  edition: 'ecsa-2027',
+  checked: '2026-12-11',
+  topics: ['Software engineering', 'Software architecture'],
+}
+const ecsaDeadlines = [
+  due('Abstract submission', '2027-03-12T23:59:59-12:00'),
+  due('Complete submission', '2027-03-19T23:59:59-12:00'),
+  info('Notification', '2027-04-28T23:59:59-12:00'),
+]
+const ecsaPaperDates = [
+  ...ecsaDeadlines,
+  info('Final version', '2027-05-19T23:59:59-12:00'),
+]
+const ecsaResearch = {
+  ...ecsa,
+  cfp: researchr + '/track/ecsa-2027/ecsa-2027-research-track',
+  submit: 'https://ecsa2027-research.hotcrp.com/',
+  dateSource: researchr + '/dates/ecsa-2027',
+  awaitingOpening: true,
+  milestones: ecsaPaperDates,
+  format: 'Anonymous Springer LNCS PDF with a Data Availability section.',
+  review: doubleAnonymous,
+}
+const ecsaIndustrial = {
+  ...ecsa,
+  topics: [...ecsa.topics, 'Industry practice'],
+  cfp: researchr + '/track/ecsa-2027/ecsa-2027-industrial-track',
+  submit: 'https://ecsa2027-industrial.hotcrp.com/',
+  awaitingOpening: true,
+  milestones: ecsaPaperDates,
+  format: 'Springer LNCS PDF with a Data Availability section.',
+}
 const rePaper = {
   ...mainPaper,
   edition: 're-2027',
@@ -135,6 +168,13 @@ const issrePaper = {
 
 export const softwareEngineeringConferences: Directory = {
   venues: [
+    venue(
+      'ecsa',
+      'ECSA',
+      'European Conference on Software Architecture',
+      'B',
+      2165,
+    ),
     venue(
       'issta',
       'ISSTA',
@@ -230,6 +270,17 @@ export const softwareEngineeringConferences: Directory = {
     ),
   ],
   editions: [
+    {
+      ...edition(
+        'ecsa',
+        2027,
+        'Porto, Portugal',
+        '27 September–1 October 2027',
+        researchr + '/home/ecsa-2027',
+      ),
+      submissionNote:
+        'Submission details for tools and demos, the doctoral symposium and individual workshops are pending. The program also includes invited journal presentations and an open science track for artifacts from accepted papers.',
+    },
     edition(
       'issta',
       2027,
@@ -327,6 +378,66 @@ export const softwareEngineeringConferences: Directory = {
     ),
   ],
   calls: [
+    {
+      ...ecsaResearch,
+      id: 'ecsa-2027-research-papers',
+      title: 'Research papers',
+      type: 'Research paper',
+      fullResearchPaper: true,
+      summary:
+        'Present evaluated research on software architecture. Replications, negative results, and studies of architecture education are welcome. An author must register and present in person.',
+      length:
+        'Provisional limit of 16 pages plus 2 for data availability, acknowledgments and references.',
+    },
+    {
+      ...ecsaResearch,
+      id: 'ecsa-2027-short-papers',
+      title: 'Research track short papers',
+      type: 'Short paper',
+      summary:
+        'Argue for a research direction, explain an emerging challenge or report preliminary findings in software architecture. An author must register and present in person.',
+      length:
+        'Provisional limit of 8 pages plus 2 for data availability, acknowledgments and references.',
+    },
+    {
+      ...ecsaIndustrial,
+      id: 'ecsa-2027-industrial-full-papers',
+      title: 'Industrial track full papers',
+      type: 'Industry paper',
+      summary:
+        'Report an industrial experience, architectural approach or empirical study grounded in practice. Explain the constraints, decisions and evidence behind the lessons learned. An author must register and present the paper.',
+      length: 'Up to 16 pages including references.',
+    },
+    {
+      ...ecsaIndustrial,
+      id: 'ecsa-2027-industrial-short-papers',
+      title: 'Industrial track short papers',
+      type: 'Short paper',
+      summary:
+        'Share a focused lesson from practice, such as a design trade-off or an emerging architectural approach. An author must register and present the paper.',
+      length: 'Up to 8 pages including references.',
+    },
+    {
+      ...ecsaIndustrial,
+      id: 'ecsa-2027-industrial-presentation-proposals',
+      title: 'Industrial track presentation proposals',
+      type: 'Talk abstract',
+      summary:
+        'Submit a written proposal for a non-archival talk. Describe the industrial setting, the architectural problem and what other practitioners can learn from it. An author must register and present.',
+      length: 'Up to 4 pages.',
+      format: 'PDF. Authors may choose their own layout.',
+      milestones: ecsaDeadlines,
+    },
+    {
+      ...ecsa,
+      id: 'ecsa-2027-registered-reports',
+      title: 'Registered reports',
+      type: 'Registered report',
+      summary:
+        'Submit a software architecture research plan for peer review before the results are known. The organizers have announced the track and will publish submission details separately.',
+      cfp: researchr + '/home/ecsa-2027',
+      milestones: [],
+    },
     {
       ...isstaPaper,
       id: 'issta-2027-research-papers',
