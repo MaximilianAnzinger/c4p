@@ -171,6 +171,7 @@ const mainCalls: Call[] = [
     id: 'icse-2027-seet-tools',
     title: 'Software Engineering Education and Training (SEET) – Tools',
     type: 'Demo paper',
+    topics: [...seet.topics, 'Teaching tools'],
     length: 'Up to 5 pages, plus 1 page for references.',
     summary:
       'Explain how a tool supports learning or training in software engineering. Authors may include an anonymized demonstration video of up to five minutes.',

@@ -84,7 +84,8 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
 
   await page.getByRole('link', { name: 'Search calls' }).click()
   await page.getByRole('searchbox').fill('ICER')
-  await page.getByLabel('Contribution type').selectOption('Workshop paper')
+  await page.locator('summary').filter({ hasText: 'Contribution types' }).click()
+  await page.getByRole('checkbox', { name: 'Workshop paper' }).check()
   await page.getByLabel('ICORE · A', { exact: true }).check()
   await page.getByLabel('Include closed calls').check()
   const table = page.getByRole('table', { name: 'Compare submission calls' })
@@ -137,9 +138,7 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
   await expect(colleague.getByRole('searchbox')).toHaveValue('ICER')
   await expect(colleague.getByLabel('ICORE · A', { exact: true })).toBeChecked()
   await expect(colleague.getByLabel('Include closed calls')).toBeChecked()
-  await expect(colleague.getByLabel('Contribution type')).toHaveValue(
-    'Workshop paper',
-  )
+  await expect(colleague.getByLabel('Workshop paper')).toBeChecked()
   await expect(
     colleague.getByRole('link', { name: workshopTitle, exact: true }),
   ).toBeVisible()
