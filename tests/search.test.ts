@@ -28,6 +28,41 @@ test('a shared search restores keyword, topic, type and inclusive organizer date
   assert.deepEqual(searchCalls(restored, now), [])
 })
 
+test('areas and individual topics match either contribution type', () => {
+  const record = (id: string, type: string, topic: string): Call => ({
+    ...calls[0],
+    id,
+    type,
+    topics: [topic],
+  })
+  const records = [
+    record('testing', 'Tool paper', 'Software testing'),
+    record('games', 'Experience report', 'Game design'),
+    record('teaching', 'Experience report', 'Classroom practice'),
+    record('assessment', 'Tool paper', 'Assessment'),
+    record('wrong-type', 'Research paper', 'Game design'),
+    record('wrong-topic', 'Tool paper', 'Accessibility'),
+  ]
+  const params = query({ area: 'software-engineering', closed: '1' })
+  params.append('area', 'games')
+  params.append('topic', 'Classroom practice')
+  params.append('topic', 'Assessment')
+  params.append('type', 'Tool paper')
+  params.append('type', 'Experience report')
+  assert.deepEqual(ids(searchCalls(params, now, records)).sort(), [
+    'assessment',
+    'games',
+    'teaching',
+    'testing',
+  ])
+})
+
+test('unavailable selections cannot broaden a shared search', () => {
+  for (const filters of ['area=removed', 'topic=removed', 'type=removed']) {
+    assert.deepEqual(searchCalls(query(filters), now), [])
+  }
+})
+
 test('keywords match across the official conference name, track title and topics', () => {
   const examples = calls.filter((call) =>
     [

@@ -2,13 +2,18 @@ import { useState } from 'react'
 import { Check, Link2, Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { ComparisonRows } from './ComparisonRows'
-import { calls, venues } from './catalog'
+import { venues } from './catalog'
+import { FilterChoice, SearchFacets } from './SearchFacets'
 import { ratingKey, ratingOptions } from './ratings'
 import { useNow } from './Clock'
-import { searchCalls, validRange } from './search'
+import { searchStatus, searchWithFacets, validRange } from './search'
+import { topicGroups } from './topics'
 
-const topics = [...new Set(calls.flatMap((call) => call.topics))].sort()
-const types = [...new Set(calls.map((call) => call.type))].sort()
+const statuses = [
+  ['active', 'All except closed'],
+  ['open', 'Open now'],
+  ['all', 'Include closed calls'],
+] as const
 
 const systems = ratingOptions(venues)
 const listedRatings = new Set(
@@ -21,24 +26,37 @@ export function SearchPage() {
   const [params, setParams] = useSearchParams()
   const [copied, setCopied] = useState('')
   const [manualLink, setManualLink] = useState('')
-  const results = searchCalls(params, useNow())
+  const { results, counts } = searchWithFacets(params, useNow())
+  const status = searchStatus(params)
   const hasFilters = params.size > 0
-  const selectedRatings = params.getAll('rating')
+  const selectedRatings = new Set(params.getAll('rating').filter(Boolean))
   function apply(next: URLSearchParams) {
     setParams(next, { replace: true, preventScrollReset: true })
     setCopied('')
     setManualLink('')
   }
-  function toggleRating(key: string, checked: boolean) {
+  function toggle(key: string, value: string, checked: boolean) {
     const next = new URLSearchParams(params)
-    if (checked) next.append('rating', key)
-    else next.delete('rating', key)
+    if (checked) next.append(key, value)
+    else next.delete(key, value)
+    if (key === 'area') {
+      const area = topicGroups.find((group) => group.id === value)
+      for (const topic of area?.topics ?? []) next.delete('topic', topic)
+    }
     apply(next)
   }
   function update(key: string, value: string) {
     const next = new URLSearchParams(params)
     if (value) next.set(key, value)
     else next.delete(key)
+    apply(next)
+  }
+  function setStatus(value: typeof status) {
+    const next = new URLSearchParams(params)
+    next.delete('open')
+    next.delete('closed')
+    if (value === 'open') next.set('open', '1')
+    if (value === 'all') next.set('closed', '1')
     apply(next)
   }
   function clear() {
@@ -99,39 +117,24 @@ export function SearchPage() {
               </button>
             )}
           </div>
-          {[
-            {
-              key: 'topic',
-              label: 'Research topic',
-              options: topics,
-              all: 'All topics',
-            },
-            {
-              key: 'type',
-              label: 'Contribution type',
-              options: types,
-              all: 'All types',
-            },
-          ].map(({ key, label, options, all }) => {
-            const value = params.get(key) ?? ''
-            return (
-              <label key={key} className="field">
-                {label}
-                <select
-                  value={value}
-                  onChange={(e) => update(key, e.target.value)}
-                >
-                  <option value="">{all}</option>
-                  {value && !options.includes(value) && (
-                    <option value={value}>{value} (unavailable)</option>
-                  )}
-                  {options.map((option) => (
-                    <option key={option}>{option}</option>
-                  ))}
-                </select>
-              </label>
-            )
-          })}
+          <p className="filter-count-hint">
+            Counts show how many calls match each option with your other filters applied.
+          </p>
+          <fieldset className="status-filters">
+            <legend>Submission status</legend>
+            {statuses.map(([value, label]) => (
+              <FilterChoice
+                key={value}
+                label={label}
+                count={counts.status.get(value)}
+                type="radio"
+                name="submission-status"
+                checked={status === value}
+                onChange={() => setStatus(value)}
+              />
+            ))}
+          </fieldset>
+          <SearchFacets params={params} counts={counts} toggle={toggle} />
           <fieldset className="date-range">
             <legend>Submission deadline</legend>
             <div className="date-inputs">
@@ -163,41 +166,31 @@ export function SearchPage() {
                   {values.map((value) => {
                     const key = ratingKey({ system, value })
                     return (
-                      <label className="checkbox" key={key}>
-                        <input
-                          type="checkbox"
-                          aria-label={system + ' · ' + value}
-                          checked={selectedRatings.includes(key)}
-                          onChange={(e) => toggleRating(key, e.target.checked)}
-                        />
-                        {value}
-                      </label>
+                      <FilterChoice
+                        key={key}
+                        label={value}
+                        aria-label={system + ' · ' + value}
+                        count={counts.rating.get(key)}
+                        checked={selectedRatings.has(key)}
+                        onChange={(e) => toggle('rating', key, e.target.checked)}
+                      />
                     )
                   })}
                 </div>
               </fieldset>
             ))}
-            {selectedRatings
+            {[...selectedRatings]
               .filter((key) => !listedRatings.has(key))
               .map((key) => (
-                <label className="checkbox" key={key}>
-                  <input
-                    type="checkbox"
-                    checked
-                    onChange={() => toggleRating(key, false)}
-                  />
-                  {key} (unavailable)
-                </label>
+                <FilterChoice
+                  key={key}
+                  label={key + ' (unavailable)'}
+                  count={0}
+                  checked
+                  onChange={() => toggle('rating', key, false)}
+                />
               ))}
           </fieldset>
-          <label className="checkbox">
-            <input
-              type="checkbox"
-              checked={params.get('closed') === '1'}
-              onChange={(e) => update('closed', e.target.checked ? '1' : '')}
-            />
-            Include closed calls
-          </label>
         </aside>
         <div className="search-results">
           <div className="section-heading">
