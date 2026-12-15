@@ -1,5 +1,7 @@
 import type { Directory } from '../catalog.ts'
 
+const iva26 = 'https://iva.acm.org/2026/'
+
 export const hciConferences: Directory = {
   venues: [
     {
@@ -154,6 +156,19 @@ export const hciConferences: Directory = {
       name: 'International Conference on Computer-Supported Collaborative Learning',
     },
     {
+      id: 'iva',
+      acronym: 'IVA',
+      name: 'ACM International Conference on Intelligent Virtual Agents',
+      ratings: [
+        {
+          system: 'ICORE',
+          value: 'B',
+          round: '2026',
+          url: 'https://portal.core.edu.au/conf-ranks/849/',
+        },
+      ],
+    },
+    {
       id: 'vl-hcc',
       acronym: 'VL/HCC',
       name: 'IEEE Symposium on Visual Languages and Human-Centric Computing',
@@ -257,6 +272,26 @@ export const hciConferences: Directory = {
       eventDates: '12–16 June 2027',
       url: 'https://2027.isls.org/',
       format: 'Hybrid',
+    },
+    {
+      id: 'iva-2027',
+      venue: 'iva',
+      year: 2027,
+      location: 'Reykjavík, Iceland',
+      eventDates: 'September 2027',
+      url: 'https://iva.acm.org/index/',
+      format: 'Attendance format to be announced',
+      submissionNote:
+        'The conference series lists Reykjavík in September. The 2027 research-paper call is pending.',
+    },
+    {
+      id: 'iva-2026',
+      venue: 'iva',
+      year: 2026,
+      location: 'Puebla, Mexico',
+      eventDates: '7–11 September 2026',
+      url: iva26,
+      format: 'In person',
     },
     {
       id: 'vl-hcc-2027',
@@ -641,6 +676,48 @@ export const hciConferences: Directory = {
       format: 'Use the ISLS Annual Meeting submission template.',
       submit: 'https://easychair.org/conferences/?conf=isls2027',
       fullResearchPaper: true,
+    },
+    {
+      id: 'iva-2026-full-papers',
+      edition: 'iva-2026',
+      title: 'Full papers',
+      type: 'Research paper',
+      fullResearchPaper: true,
+      checked: '2026-12-15',
+      topics: [
+        'Human-computer interaction',
+        'Intelligent user interfaces',
+        'Intelligent tutoring systems',
+        'Artificial intelligence',
+      ],
+      summary:
+        'Report research on socially interactive virtual agents, including conversational or embodied tutors, dialogue modeling, and studies of how people interact with agents.',
+      length: '4–8 pages excluding references.',
+      format: 'Anonymous PDF in the ACM sigconf template.',
+      review:
+        'Double-anonymous review by at least two expert reviewers, overseen by a senior committee member.',
+      cfp: iva26 + 'call-for-papers/',
+      dateSource: iva26,
+      submit: 'https://easychair.org/conferences?conf=iva2026',
+      milestones: [
+        {
+          label: 'Required abstract',
+          date: '2026-04-03T23:59:00-12:00',
+          previousDate: '2026-03-28T23:59:00-12:00',
+          zone: 'AoE',
+          kind: 'required',
+        },
+        {
+          label: 'Full manuscript',
+          date: '2026-04-10T23:59:00-12:00',
+          previousDate: '2026-04-04T23:59:00-12:00',
+          zone: 'AoE',
+          kind: 'required',
+        },
+        { label: 'Reviews released', date: '2026-05-23', kind: 'information' },
+        { label: 'Final decision', date: '2026-06-15', kind: 'information' },
+        { label: 'Final manuscript', date: '2026-07-07', kind: 'information' },
+      ],
     },
     {
       id: 'vl-hcc-2026-full-papers',

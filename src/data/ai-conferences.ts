@@ -43,6 +43,19 @@ const aclFormat = {
     'A registered author must present the paper. In-person and virtual presentations are available.',
 }
 const openReview = 'https://openreview.net/group?id='
+const web27 = 'https://www2027.thewebconf.org/'
+const webResearch = web27 + 'research-track-papers/'
+const webSubmit = openReview + 'ACM.org/TheWebConf/2027'
+const webResearchAttendance =
+  'Accepted papers need a separate in-person registration and an on-site poster. The organizers may allow remote talks for authors with significant travel difficulties.'
+const webTopics = [
+  'Web search',
+  'Recommender systems',
+  'Data science',
+  'Personalization',
+]
+const lrec26 = 'https://lrec2026.info/'
+const checked = '2026-12-15'
 
 function due(label: string, date: string, round?: string): Milestone {
   return { label, date, kind: 'required', zone: 'AoE', round }
@@ -154,6 +167,32 @@ export const aiConferences: Directory = {
       'A',
       'B',
     ),
+    {
+      id: 'www',
+      acronym: 'WWW',
+      name: 'The ACM Web Conference',
+      ratings: [
+        {
+          system: 'ICORE',
+          round: '2026',
+          value: 'A*',
+          url: 'https://portal.core.edu.au/conf-ranks/1548/',
+        },
+      ],
+    },
+    {
+      id: 'lrec',
+      acronym: 'LREC',
+      name: 'Language Resources and Evaluation Conference',
+      ratings: [
+        {
+          system: 'ICORE',
+          round: '2026',
+          value: 'B',
+          url: 'https://portal.core.edu.au/conf-ranks/2092/',
+        },
+      ],
+    },
   ],
   editions: [
     {
@@ -298,6 +337,35 @@ export const aiConferences: Directory = {
       eventDates: '23–27 August 2027',
       format: 'In person',
       url: 'https://recsys.acm.org/recsys27/',
+    },
+    {
+      id: 'www-2027',
+      venue: 'www',
+      year: 2027,
+      location: 'Dublin, Ireland',
+      eventDates: '10–14 May 2027, with the main conference on 12–14 May',
+      format: 'In person',
+      url: web27,
+    },
+    {
+      id: 'lrec-2028',
+      venue: 'lrec',
+      year: 2028,
+      location: 'Host to be announced',
+      eventDates: 'Dates to be announced',
+      format: 'Attendance format to be announced',
+      url: 'https://www.elra.info/elra-events/lrec/',
+      submissionNote:
+        'ELRA invited expressions of interest from potential hosts for 2028 or 2030. The host, event dates and paper call are pending.',
+    },
+    {
+      id: 'lrec-2026',
+      venue: 'lrec',
+      year: 2026,
+      location: 'Palma de Mallorca, Spain',
+      eventDates: '11–16 May 2026, with the main conference on 13–15 May',
+      format: 'Hybrid',
+      url: 'https://www.elra.info/lrec2026/',
     },
   ],
   calls: [
@@ -662,6 +730,96 @@ export const aiConferences: Directory = {
         info('Notification', '2027-06-24'),
         info('Final version and author registration', '2027-07-08'),
         info('TAPS files and presentation video', '2027-07-15'),
+      ],
+    },
+    {
+      ...research,
+      checked,
+      id: 'www-2027-long-papers',
+      edition: 'www-2027',
+      title: 'Long research papers',
+      topics: webTopics,
+      summary:
+        'Report original research that addresses a Web research problem. Work on personalization or educational data is a fit when the paper explains its contribution to the Web. Register the abstract and complete author list first.',
+      length: '8 pages of main text, up to 12 pages total with references and an optional appendix.',
+      format: 'Anonymous PDF in the ACM sigconf template.',
+      attendance: webResearchAttendance,
+      cfp: webResearch,
+      submit: webSubmit,
+      milestones: [
+        dueAt2359('Required abstract and author list', '2026-10-18'),
+        dueAt2359('Full manuscript', '2026-10-25'),
+        info('Reviews released', '2026-12-15'),
+        info('Rebuttal closes', '2026-12-20'),
+        info('Decision', '2027-01-04'),
+        info('Final manuscript and registration', '2027-01-31'),
+      ],
+    },
+    {
+      checked,
+      id: 'www-2027-short-papers',
+      edition: 'www-2027',
+      title: 'Short research papers',
+      type: 'Research paper',
+      topics: webTopics,
+      summary:
+        'Submit a concise contribution to one of the Web Conference research tracks. Register the abstract and complete author list first.',
+      length: 'Up to 4 pages including references and any appendix.',
+      format: 'Anonymous PDF in the ACM sigconf template.',
+      review: research.review,
+      attendance: webResearchAttendance,
+      cfp: webResearch,
+      submit: webSubmit,
+      milestones: [
+        dueAt2359('Required abstract and author list', '2026-11-09'),
+        dueAt2359('Short manuscript', '2026-11-16'),
+        info('Decision', '2027-01-04'),
+        info('Final manuscript and registration', '2027-01-31'),
+      ],
+    },
+    {
+      checked,
+      id: 'www-2027-resource-papers',
+      edition: 'www-2027',
+      title: 'Resource papers',
+      type: 'Resource paper',
+      topics: ['Research datasets', 'Tools and datasets', 'Research software'],
+      summary:
+        'Describe an openly licensed resource for Web research with a stable link, documentation and concrete use cases. Software resources also require a runnable demo. Accepted papers appear in the companion proceedings.',
+      length: 'Up to 4 pages including references.',
+      format: 'English ACM two-column PDF with author names and affiliations.',
+      review: 'Single-anonymous review by the Resource Committee.',
+      attendance: 'Present the resource in person and prepare an on-site poster.',
+      cfp: web27 + 'resource-submissions/',
+      submit: webSubmit,
+      milestones: [
+        dueAt2359('Resource manuscript', '2026-12-17'),
+        info('Decision', '2027-01-20'),
+        info('Final manuscript and registration', '2027-02-17'),
+      ],
+    },
+    {
+      ...research,
+      checked,
+      id: 'lrec-2026-main-papers',
+      edition: 'lrec-2026',
+      title: 'Main conference papers',
+      topics: ['Natural language processing', 'Computational linguistics', 'Research datasets', 'Evaluation'],
+      summary:
+        'Report original work on language resources or evaluation. Educational NLP datasets and benchmarks can fit when they contribute to language resource development or evaluation.',
+      length: '4–8 pages excluding acknowledgments, references, ethics and limitations sections.',
+      format: 'Anonymous manuscript in the LREC template. Submit a self-contained paper without initial appendices or supplementary material.',
+      attendance:
+        'Present in person or request an exception from the chairs. At least one author must register at the in-person rate unless granted an exemption.',
+      cfp: lrec26 + 'third-call-for-papers/',
+      submit: 'https://softconf.com/lrec2026/main/',
+      milestones: [
+        {
+          ...dueAt2359('Main manuscript', '2025-10-24'),
+          previousDate: '2025-10-17T23:59:00-12:00',
+        },
+        info('Decision', '2026-02-13'),
+        info('Final manuscript', '2026-03-15T23:59:00-12:00'),
       ],
     },
   ],
