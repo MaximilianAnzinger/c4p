@@ -114,6 +114,7 @@ export function deadlineState(
     'milestones' | 'awaitingOpening' | 'rollingPresentationThrough'
   >,
   now = Date.now(),
+  prefer: 'opening' | 'cutoff' = 'opening',
 ): DeadlineState {
   if (call.rollingPresentationThrough) {
     const end = deadlineInstant({ date: call.rollingPresentationThrough })
@@ -137,8 +138,12 @@ export function deadlineState(
   const states: DeadlineState[] = []
   for (const [round, milestones] of rounds) {
     const opening = milestones.find((milestone) => milestone.kind === 'opens')
-    const waitingForPortal = call.awaitingOpening && !opening
-    if (opening && deadlineInstant(opening) > now) {
+    const [cutoff] = milestones
+      .filter((milestone) => milestone.kind === 'required')
+      .sort((a, b) => deadlineInstant(a) - deadlineInstant(b))
+    const opensLater = opening && deadlineInstant(opening) > now
+    const waitingForPortal = opensLater || (call.awaitingOpening && !opening)
+    if (opensLater && (prefer === 'opening' || !cutoff)) {
       states.push({
         status: 'Opens later',
         round,
@@ -147,9 +152,6 @@ export function deadlineState(
       })
       continue
     }
-    const [cutoff] = milestones
-      .filter((milestone) => milestone.kind === 'required')
-      .sort((a, b) => deadlineInstant(a) - deadlineInstant(b))
     if (!cutoff) {
       states.push({
         status: waitingForPortal ? 'Opens later' : 'Deadline to be announced',
@@ -170,6 +172,12 @@ export function deadlineState(
   // Show the earliest actionable round, then the next opening, then unknown
   // deadlines. Once every round has closed, show its final signup cutoff.
   states.sort((a, b) => (a.instant ?? Infinity) - (b.instant ?? Infinity))
+  if (prefer === 'cutoff') {
+    const next = states.find(
+      (state) => state.status !== 'Closed' && state.milestone?.kind === 'required',
+    )
+    if (next) return next
+  }
   return (
     states.find((state) => state.status === 'Open') ??
     states.find((state) => state.status === 'Opens later') ??

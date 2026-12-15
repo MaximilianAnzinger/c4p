@@ -1,7 +1,7 @@
 import type { Call } from './catalog.ts'
 import { deadlineState, deadlineSummary } from './deadlines.ts'
 
-export type DirectoryTab = 'Open' | 'Announced' | 'Closed'
+export type DirectoryTab = 'Upcoming' | 'Announced' | 'Closed'
 export type DeadlineGroup = {
   key: string
   day?: string
@@ -14,14 +14,16 @@ export function directorySchedule(
   tab: DirectoryTab,
   now: number,
 ) {
-  const counts = { Open: 0, Announced: 0, Closed: 0 }
+  const counts = { Upcoming: 0, Announced: 0, Closed: 0 }
   const groups = new Map<string, DeadlineGroup>()
   for (const call of calls) {
-    const state = deadlineState(call, now)
+    const state = deadlineState(call, now, 'cutoff')
     const status =
-      state.status === 'Open' || state.status === 'Closed'
-        ? state.status
-        : 'Announced'
+      state.status === 'Closed'
+        ? 'Closed'
+        : state.status === 'Open' || state.milestone?.kind === 'required'
+          ? 'Upcoming'
+          : 'Announced'
     counts[status]++
     if (status !== tab) continue
 

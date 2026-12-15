@@ -57,13 +57,9 @@ function Header() {
 
 function Home() {
   const now = useNow()
-  const [selected, setSelected] = useState<DirectoryTab>('Open')
+  const [selected, setSelected] = useState<DirectoryTab>('Upcoming')
   const { counts, groups } = directorySchedule(calls, selected, now)
-  const tabs = [
-    { status: 'Open', label: 'Upcoming' },
-    { status: 'Announced', label: 'Announced' },
-    { status: 'Closed', label: 'Closed' },
-  ] as const
+  const tabs = ['Upcoming', 'Announced', 'Closed'] as const
   return (
     <>
       <title>C4P · Calls for papers</title>
@@ -87,13 +83,13 @@ function Home() {
           <div className="segments" role="group" aria-label="Call status">
             {tabs.map((tab) => (
               <button
-                key={tab.status}
+                key={tab}
                 type="button"
-                aria-pressed={tab.status === selected}
-                onClick={() => setSelected(tab.status)}
+                aria-pressed={tab === selected}
+                onClick={() => setSelected(tab)}
               >
-                {tab.label}{' '}
-                <span>{counts[tab.status]}</span>
+                {tab}{' '}
+                <span>{counts[tab]}</span>
               </button>
             ))}
           </div>
@@ -102,13 +98,7 @@ function Home() {
           <DateRail groups={groups} />
         ) : (
           <p className="call-list empty">
-            No{' '}
-            {selected === 'Open'
-              ? 'upcoming'
-              : selected === 'Closed'
-                ? 'closed'
-                : 'announced'}{' '}
-            calls are currently listed.
+            No {selected.toLowerCase()} calls are currently listed.
           </p>
         )}
       </section>

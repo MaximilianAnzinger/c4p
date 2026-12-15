@@ -56,6 +56,10 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
     'true',
   )
   const rows = page.getByRole('article')
+  await expect(
+    page.getByRole('group', { name: '30 Jan 2027' })
+      .locator('a[href$="/las-2027-research-papers/"]'),
+  ).toBeVisible()
   const abstractDeadline = page.getByRole('group', { name: '8 Feb 2027' })
   for (const title of ['EDM 2027 Full Papers', 'EDM 2027 Short Papers'])
     await expect(
