@@ -1,0 +1,141 @@
+.comparison-rows {
+  container-type: inline-size;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.comparison-rows table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  text-align: left;
+}
+.comparison-rows .comparison-call-col {
+  width: 49%;
+}
+.comparison-rows .comparison-rating-col {
+  width: 28%;
+}
+.comparison-rows thead {
+  background: #333044;
+  color: #fff;
+}
+.comparison-rows thead th {
+  padding: 11px 18px;
+  font-size: 12px;
+  font-weight: 560;
+}
+.comparison-rows thead th span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.comparison-rows thead th svg {
+  width: 15px;
+  height: 15px;
+  color: #cdc8e4;
+}
+.comparison-rows tbody :is(th, td) {
+  padding: 15px 18px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+.comparison-rows .comparison-identity {
+  font-weight: inherit;
+  text-align: left;
+}
+.comparison-rows tbody tr {
+  position: relative;
+}
+.comparison-rows .call-title a::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.comparison-rows .call-rankings a {
+  position: relative;
+  z-index: 1;
+}
+.comparison-rows tbody tr + tr {
+  border-top: 1px solid var(--line);
+}
+.comparison-rows tbody tr:hover,
+.comparison-rows tbody tr:focus-within {
+  background: #faf9ff;
+}
+.comparison-rows .call-title {
+  font-size: 18px;
+  line-height: 1.24;
+  letter-spacing: -0.035em;
+}
+.comparison-rows .call-meta {
+  margin-top: 4px;
+}
+.comparison-rows .call-topics {
+  margin-top: 6px;
+}
+.comparison-rows .call-rankings,
+.comparison-rows .call-deadline {
+  align-items: start;
+  justify-content: start;
+  text-align: left;
+}
+.comparison-rows .call-rankings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 8px;
+}
+.comparison-rows .call-rating-owner {
+  flex-basis: 100%;
+}
+.comparison-rows .call-deadline {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.comparison-rows .call-deadline strong {
+  order: -1;
+  font-size: 15px;
+  font-weight: 620;
+}
+@container (max-width: 640px) {
+  .comparison-rows thead {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+  .comparison-rows table,
+  .comparison-rows tbody {
+    display: block;
+  }
+  .comparison-rows colgroup {
+    display: none;
+  }
+  .comparison-rows tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 12px;
+    padding: 16px;
+  }
+  .comparison-rows tbody :is(th, td) {
+    display: block;
+    min-width: 0;
+    padding: 0;
+  }
+  .comparison-rows .comparison-identity {
+    grid-column: 1 / -1;
+    padding-bottom: 10px;
+    border-bottom: 1px solid #eeedf3;
+  }
+  .comparison-rows .comparison-due {
+    justify-self: end;
+  }
+  .comparison-rows .call-deadline {
+    text-align: right;
+    align-items: flex-end;
+  }
+}

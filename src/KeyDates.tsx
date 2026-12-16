@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { Call, Milestone } from './catalog'
+import { milestoneId, type Call, type Milestone } from './catalog'
 import { formatMilestoneDate } from './deadlines'
 
 function milestoneLabel(milestone: Milestone) {
@@ -12,8 +12,9 @@ function milestoneLabel(milestone: Milestone) {
   return `${label} (${kind})`
 }
 
-export function KeyDates({ call }: { call: Call }) {
-  if (!call.milestones.length) return <p>Deadline to be announced</p>
+export function KeyDates({ call, closed }: { call: Call; closed: boolean }) {
+  if (!call.milestones.length && !call.rollingPresentationThrough)
+    return <p>Deadline to be announced</p>
 
   const rounds = new Map<string, Milestone[]>()
   for (const milestone of call.milestones) {
@@ -32,6 +33,13 @@ export function KeyDates({ call }: { call: Call }) {
 
   return (
     <>
+      {call.rollingPresentationThrough && (
+        <p>
+          {closed
+            ? 'The presentation opportunity for this edition has ended.'
+            : 'Rolling submissions. The organizers give no fixed deadline for presentation at this edition.'}
+        </p>
+      )}
       {Array.from(rounds.values()).some(
         (milestones) =>
           milestones.filter((m) => m.kind === 'required').length > 1,
@@ -46,7 +54,7 @@ export function KeyDates({ call }: { call: Call }) {
           {(round || rounds.size > 1) && <h3>{round || 'General dates'}</h3>}
           <ul className="dates">
             {milestones.map((m) => (
-              <li key={m.id}>
+              <li key={milestoneId(m)}>
                 <span>{milestoneLabel(m)}</span>
                 <strong>
                   <time dateTime={m.date}>{formatMilestoneDate(m)}</time>

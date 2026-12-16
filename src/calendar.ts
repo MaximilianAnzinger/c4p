@@ -14,12 +14,6 @@ export type CalendarEvent = {
   matches: { topic: string[]; type: string }[]
 }
 
-export type CalendarSnapshot = {
-  version: 1
-  publishedAt: string
-  events: CalendarEvent[]
-}
-
 /** Strip view state and give equivalent subscriptions the same URL. */
 export function calendarQuery(params: URLSearchParams) {
   const query = new URLSearchParams()

@@ -5,7 +5,6 @@ import { calendarEvents } from './calendar-data'
 import { calendarQuery, filterEvents, type CalendarEvent } from './calendar'
 import { calls, venues } from './catalog'
 import { useNow } from './Clock'
-import './calendar.css'
 
 const monthLabel = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' })
 const dayLabel = new Intl.DateTimeFormat('en-GB', { dateStyle: 'full', timeZone: 'UTC' })

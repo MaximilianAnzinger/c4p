@@ -1,7 +1,9 @@
 import { calls, context } from './catalog.ts'
 import type { Call } from './catalog.ts'
 import { deadlineState, validDate } from './deadlines.ts'
-import { matchesRatings } from './ratings.ts'
+import { keywordMatcher } from './keywords.ts'
+import { matchesRatings, ratingKey } from './ratings.ts'
+import { topicGroups } from './topics.ts'
 
 export function validRange(params: URLSearchParams) {
   const from = params.get('from')
@@ -11,73 +13,99 @@ export function validRange(params: URLSearchParams) {
   return calendarDay(from) && calendarDay(to) && (!from || !to || from <= to)
 }
 
-function words(value: string) {
-  return value
-    .toLowerCase()
-    .normalize('NFKD')
-    .replace(/\p{M}/gu, '')
-    .replace(/[^\p{L}\p{N}+#]+/gu, ' ')
-    .trim()
+export function searchStatus(params: URLSearchParams) {
+  if (params.get('open') === '1') return 'open'
+  return params.get('closed') === '1' ? 'all' : 'active'
 }
 
-export function searchCalls(
+export type FacetCounts = Record<
+  'area' | 'topic' | 'type' | 'rating' | 'status',
+  Map<string, number>
+>
+
+function increment(counts: Map<string, number>, option: string) {
+  counts.set(option, (counts.get(option) ?? 0) + 1)
+}
+
+export function searchWithFacets(
   params: URLSearchParams,
   now: number,
   records: readonly Call[] = calls,
-): Call[] {
-  if (!validRange(params)) return []
+) {
+  const counts: FacetCounts = {
+    area: new Map(),
+    topic: new Map(),
+    type: new Map(),
+    rating: new Map(),
+    status: new Map(),
+  }
+  if (!validRange(params)) return { results: [], counts }
   const from = params.get('from')
   const to = params.get('to')
-  const tokens = words(params.get('q') ?? '')
-    .split(' ')
-    .filter(Boolean)
-  const topic = params.get('topic')
-  const type = params.get('type')
-  const includeClosed = params.get('closed') === '1'
+  const query = params.get('q') ?? ''
+  const matchesKeywords = keywordMatcher(query)
+  const areas = new Set(params.getAll('area').filter(Boolean))
+  const topics = new Set(params.getAll('topic').filter(Boolean))
+  const types = new Set(params.getAll('type').filter(Boolean))
   const ratings = new Set(params.getAll('rating').filter(Boolean))
+  const status = searchStatus(params)
 
   const matches = []
   for (const call of records) {
-    if (topic && !call.topics.includes(topic)) continue
-    if (type && call.type !== type) continue
     const { name, venue } = context(call)
-    if (!matchesRatings(venue, ratings)) continue
-    if (tokens.length) {
-      const terms = words(
-        [
-          name,
-          venue.name,
-          call.title,
-          call.type,
-          ...call.topics,
-          call.summary,
-        ].join(' '),
-      ).split(' ')
-      if (
-        !tokens.every((token) => terms.some((term) => term.startsWith(token)))
-      )
-        continue
-    }
+    if (
+      query &&
+      !matchesKeywords(name, venue.name, call.title, call.type, ...call.topics, call.summary)
+    )
+      continue
 
     const state = deadlineState(call, now)
-    if (!includeClosed && state.status === 'Closed') continue
     if (from || to) {
-      if (state.milestone?.kind !== 'required') continue
+      if (
+        state.status === 'Opens later' ||
+        state.milestone?.kind !== 'required'
+      )
+        continue
       // The form uses the organizer's calendar day, which can differ from UTC.
       const day = state.milestone.date.slice(0, 10)
       if ((from && day < from) || (to && day > to)) continue
     }
 
-    const group =
-      state.status === 'Open' ? 0 : state.status === 'Closed' ? 2 : 1
+    const callAreas = topicGroups.filter((group) =>
+      call.topics.some((topic) => group.topics.includes(topic)),
+    )
+    const topicMatch =
+      (!areas.size && !topics.size) ||
+      callAreas.some((group) => areas.has(group.id)) ||
+      call.topics.some((topic) => topics.has(topic))
+    const typeMatch = !types.size || types.has(call.type)
+    const ratingMatch = matchesRatings(venue, ratings)
+    const open = state.status === 'Open'
+    const active = state.status !== 'Closed'
+    const statusMatch = status === 'all' || (status === 'open' ? open : active)
+
+    // Each option counts calls that satisfy every other filter in the search.
+    if (typeMatch && ratingMatch && statusMatch) {
+      for (const { id } of callAreas) increment(counts.area, id)
+      for (const topic of new Set(call.topics)) increment(counts.topic, topic)
+    }
+    if (topicMatch && ratingMatch && statusMatch)
+      increment(counts.type, call.type)
+    if (topicMatch && typeMatch && statusMatch) {
+      for (const rating of venue.ratings ?? [])
+        increment(counts.rating, ratingKey(rating))
+    }
+    if (!topicMatch || !typeMatch || !ratingMatch) continue
+    increment(counts.status, 'all')
+    if (active) increment(counts.status, 'active')
+    if (open) increment(counts.status, 'open')
+
+    if (!statusMatch) continue
+    const group = open ? 0 : active ? 1 : 2
     const instant = state.instant ?? Infinity
-    matches.push({
-      call,
-      group,
-      order: state.status === 'Closed' ? -instant : instant,
-    })
+    matches.push({ call, group, order: active ? instant : -instant })
   }
-  return matches
+  const results = matches
     .sort(
       (a, b) =>
         a.group - b.group ||
@@ -85,4 +113,13 @@ export function searchCalls(
         a.call.title.localeCompare(b.call.title, 'en'),
     )
     .map(({ call }) => call)
+  return { results, counts }
+}
+
+export function searchCalls(
+  params: URLSearchParams,
+  now: number,
+  records: readonly Call[] = calls,
+): Call[] {
+  return searchWithFacets(params, now, records).results
 }

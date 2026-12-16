@@ -1,14 +1,12 @@
-FROM node:24-alpine AS dependencies
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS build
+WORKDIR /src
+COPY feed/ ./
+ARG TARGETARCH
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=$TARGETARCH go build -mod=readonly -trimpath -ldflags="-s -w" -o /calendar-feed .
 
-FROM node:24-alpine
-WORKDIR /app
-COPY --from=dependencies /app/node_modules/ical.js ./node_modules/ical.js
-COPY package.json ./
-COPY src/calendar.ts ./src/
-COPY feed/*.ts ./feed/
-USER node
+FROM scratch
+COPY --from=build /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/ca-certificates.crt
+COPY --from=build /calendar-feed /feed
+USER 65532:65532
 EXPOSE 8080
-CMD ["node", "feed/server.ts"]
+ENTRYPOINT ["/feed"]

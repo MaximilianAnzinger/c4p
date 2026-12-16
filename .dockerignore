@@ -1,8 +1,5 @@
 **
-!package.json
-!package-lock.json
 !feed/
-!feed/*.ts
+!feed/*.go
+!feed/go.mod
 !feed/Dockerfile
-!src/
-!src/calendar.ts

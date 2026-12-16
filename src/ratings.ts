@@ -32,10 +32,9 @@ export function matchesRatings(venue: Venue, selected: ReadonlySet<string>) {
 }
 
 export function canShowCallGrade(call: Call, rating: Rating) {
-  // CORE's reporting guidance restricts inline grades to the main event's
-  // fully refereed, full-length papers. The host can still match a filter.
+  const system = ratingSystemId(rating.system)
   return (
-    ratingSystemId(rating.system) !== 'icore' ||
+    (system !== 'icore' && system !== 'ccf') ||
     (call.fullResearchPaper === true && !call.workshop)
   )
 }

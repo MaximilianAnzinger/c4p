@@ -16,18 +16,19 @@ export type Venue = {
   ratings?: Rating[]
 }
 /** First and last attendance days, inclusive in the host's local calendar. */
-export type EventDates = { start: string; end: string }
+export type EventDates = { start: string; end: string; label?: string }
 export type Edition = {
   id: string
   venue: string
   year: number
   location: string
-  eventDates?: EventDates
+  eventDates?: EventDates | string
   format: string
   url: string
+  submissionNote?: string
 }
 export type Milestone = {
-  id: string
+  id?: string
   label: string
   date: string
   zone?: string
@@ -41,8 +42,11 @@ export type Call = {
   title: string
   workshop?: boolean
   fullResearchPaper?: boolean
+  awaitingOpening?: boolean
+  // Archive a rolling presentation opportunity when eligibility ends, or at the end of the edition.
+  rollingPresentationThrough?: string
   attendance?: string
-  eventDates?: EventDates
+  eventDates?: EventDates | string
   type: string
   topics: string[]
   summary: string
@@ -67,10 +71,17 @@ const dateRangeFormat = new Intl.DateTimeFormat('en-GB', {
   year: 'numeric',
   timeZone: 'UTC',
 })
-export function formatEventDates(dates?: EventDates) {
+export function formatEventDates(dates?: EventDates | string) {
+  if (typeof dates === 'string') return dates
+  if (dates?.label) return dates.label
   return dates
     ? dateRangeFormat.formatRange(new Date(dates.start), new Date(dates.end))
     : 'Dates to be announced'
+}
+
+export function milestoneId(milestone: Milestone) {
+  return milestone.id ?? [milestone.round, milestone.label].filter(Boolean).join(' ')
+    .toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 }
 
 export function callStatus(call: Call, now = Date.now()) {
@@ -108,7 +119,7 @@ function validateIds(records: { id: string }[]) {
 }
 
 function validateEventDates({ id, eventDates }: Edition | Call) {
-  if (!eventDates) return
+  if (!eventDates || typeof eventDates === 'string') return
   const { start, end } = eventDates
   if (
     ![start, end].every(
@@ -145,13 +156,23 @@ export function validateCatalog(data = directory) {
   }
   for (const call of data.calls) {
     validateEventDates(call)
-    validateIds(call.milestones)
+    validateIds(call.milestones.map(m => ({ id: milestoneId(m) })))
     if (call.workshop && call.fullResearchPaper)
       throw Error('Host full-paper designation on a workshop: ' + call.id)
     if (!data.editions.some((edition) => edition.id === call.edition))
       throw Error('Missing edition for ' + call.id)
     if (!validDate(call.checked) || call.checked.length !== 10)
       throw Error('Invalid date for ' + call.id)
+    if (
+      call.rollingPresentationThrough !== undefined &&
+      (!validDate(call.rollingPresentationThrough) ||
+        call.rollingPresentationThrough.length !== 10 ||
+        call.awaitingOpening ||
+        call.milestones.some(
+          (m) => m.kind === 'required' || m.kind === 'opens',
+        ))
+    )
+      throw Error('Invalid rolling presentation for ' + call.id)
     for (const milestone of call.milestones) {
       if (!validDate(milestone.date)) throw Error('Invalid date for ' + call.id)
       if (milestone.kind === 'opens') {
@@ -159,7 +180,6 @@ export function validateCatalog(data = directory) {
           (other) => other.round === milestone.round,
         )
         if (
-          milestone.date.length === 10 ||
           sameRound.some(
             (other) =>
               other !== milestone &&

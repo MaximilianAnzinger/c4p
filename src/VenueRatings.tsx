@@ -1,7 +1,4 @@
-import { Link } from 'react-router-dom'
-import { context, editionPath } from './catalog'
-import type { Call, Rating, Venue } from './catalog'
-import { canShowCallGrade } from './ratings'
+import type { Rating, Venue } from './catalog'
 
 function RatingSource({ rating }: { rating: Rating }) {
   return (
@@ -39,58 +36,18 @@ export function VenueRatings({ venue }: { venue: Venue }) {
           </a>
         </p>
       )}
-    </section>
-  )
-}
-
-export function CallRatings({
-  call,
-  compact = false,
-}: {
-  call: Call
-  compact?: boolean
-}) {
-  const { venue, edition } = context(call)
-  const ratings = venue.ratings ?? []
-  if (!ratings.length && compact) return null
-
-  const direct = ratings.filter((rating) => canShowCallGrade(call, rating))
-  const venueLabel = call.workshop ? 'Host venue' : 'Venue'
-  const contents = (
-    <>
-      {direct.length > 0 && (
-        <div className="rating-values">
-          <span>
-            {venueLabel} · {venue.acronym}
-          </span>
-          {direct.map((rating) => (
-            <RatingSource
-              key={rating.system + '/' + rating.round}
-              rating={rating}
-            />
-          ))}
-        </div>
+      {ratings.some((rating) => rating.system === 'CCF') && (
+        <p className="source-note">
+          CCF’s recommendation covers full or regular papers at the listed
+          conference.{' '}
+          <a
+            className="rating-link"
+            href="https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml"
+          >
+            CCF selection guidance
+          </a>
+        </p>
       )}
-      {direct.length < ratings.length && (
-        <Link
-          className="rating-link"
-          to={editionPath(edition) + '#ratings'}
-        >
-          {call.workshop ? 'Host venue ratings' : 'Conference ratings'} ·{' '}
-          {venue.acronym}
-        </Link>
-      )}
-      {!ratings.length && (
-        <p>No sourced ratings recorded for {venue.acronym}.</p>
-      )}
-    </>
-  )
-  if (compact)
-    return <div className="call-ratings compact-ratings">{contents}</div>
-  return (
-    <section className="panel call-ratings">
-      <h2>Venue ratings</h2>
-      {contents}
     </section>
   )
 }

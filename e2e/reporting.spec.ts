@@ -26,7 +26,10 @@ test.describe('reporting links in the published HTML', () => {
     ]) {
       await page.goto(`calls/${slug}/`)
       await expect(
-        page.getByRole('heading', { name: title, exact: true }),
+        page.getByRole('heading', {
+          level: 1,
+          name: new RegExp('^' + conference + ' ' + title + '$', 'i'),
+        }),
       ).toBeVisible()
       await expect(suggest).toHaveAttribute(
         'href',

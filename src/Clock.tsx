@@ -18,7 +18,12 @@ export function Clock({ children }: { children: ReactNode }) {
       .flatMap((call) =>
         call.milestones
           .filter((m) => m.kind === 'required' || m.kind === 'opens')
-          .map((m) => deadlineInstant(m)),
+          .map((m) => deadlineInstant(m))
+          .concat(
+            call.rollingPresentationThrough
+              ? [deadlineInstant({ date: call.rollingPresentationThrough })]
+              : [],
+          ),
       )
       .sort((a, b) => a - b)
     function refresh() {

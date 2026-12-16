@@ -3,6 +3,7 @@ import test from 'node:test'
 import { calls, validateCatalog } from '../src/catalog.ts'
 import type { Milestone } from '../src/catalog.ts'
 import { directory } from '../src/data/directory.ts'
+import { directorySchedule } from '../src/directorySchedule.ts'
 import {
   deadlineInstant,
   deadlineState,
@@ -10,18 +11,81 @@ import {
 } from '../src/deadlines.ts'
 
 const abstract: Milestone = {
-  id: 'abstract',
   label: 'Abstract registration',
   kind: 'required',
   date: '2027-01-11T23:59:00-12:00',
   zone: 'AoE',
 }
 const paper: Milestone = {
-  id: 'paper',
   label: 'Paper',
   kind: 'required',
   date: '2027-01-18T17:00:00+01:00',
 }
+
+test('the directory groups organizer dates, then orders calls within each date by cutoff instant', () => {
+  const records = [
+    '2027-02-01T23:59:00-12:00',
+    '2027-02-02T23:59:00+13:00',
+    '2027-02-01T23:59:00Z',
+  ].map((date, index) => ({
+    ...calls[index],
+    milestones: [{ ...paper, date }],
+  }))
+  const open = directorySchedule(records, 'Upcoming', Date.parse('2027-01-31'))
+  const closed = directorySchedule(records, 'Closed', Date.parse('2027-02-04'))
+  assert.deepEqual(
+    open.groups.map(({ key, rows }) => [key, rows.map((row) => row.call.id)]),
+    [
+      ['2027-02-01', [records[2].id, records[0].id]],
+      ['2027-02-02', [records[1].id]],
+    ],
+  )
+  assert.deepEqual(
+    closed.groups.map(({ key, rows }) => [key, rows.map((row) => row.call.id)]),
+    [
+      ['2027-02-02', [records[1].id]],
+      ['2027-02-01', [records[0].id, records[2].id]],
+    ],
+  )
+})
+
+test('Upcoming shows the first required deadline even before submissions open', () => {
+  const now = Date.parse('2026-12-16')
+  const las = calls.find((call) => call.id === 'las-2027-research-papers')!
+  const opening: Milestone = {
+    kind: 'opens',
+    date: '2027-01-01',
+    label: 'Portal opens',
+  }
+  const dated = { ...las, id: 'dated', milestones: [opening, paper, abstract] }
+  const undated = { ...las, id: 'undated', milestones: [opening] }
+  const records = [las, dated, undated]
+  const { groups, counts } = directorySchedule(records, 'Upcoming', now)
+  assert.deepEqual(counts, { Upcoming: 2, Announced: 1, Closed: 0 })
+  assert.deepEqual(
+    groups.map(({ day, rows }) => [day, rows[0].call.id, rows[0].label]),
+    [
+      ['2027-01-11', dated.id, 'Opens later · Abstract registration'],
+      ['2027-01-30', las.id, 'Opens later · Required abstract'],
+    ],
+  )
+  const announced = directorySchedule(records, 'Announced', now)
+  assert.equal(announced.groups[0].rows[0].call, undated)
+})
+
+test('an opening without a cutoff cannot hide another round’s deadline', () => {
+  const opening: Milestone = {
+    kind: 'opens',
+    date: '2027-01-01',
+    label: 'Portal opens',
+    round: 'Winter',
+  }
+  const cutoff = { ...paper, round: 'Spring' }
+  const call = { milestones: [opening, cutoff], awaitingOpening: true }
+  const now = Date.parse('2026-12-16')
+  assert.equal(deadlineState(call, now).milestone, opening)
+  assert.equal(deadlineState(call, now, 'cutoff').milestone, cutoff)
+})
 
 test('a mandatory registration limits new authors even when the paper remains due later', () => {
   const call = { milestones: [paper, abstract] }
@@ -116,7 +180,6 @@ test('a named round with unpublished cutoffs stays announced after another round
 
 test('a later round becomes actionable precisely when the organizer opens it', () => {
   const opening: Milestone = {
-    id: 'spring-opens',
     label: 'Spring submissions open',
     date: '2027-03-01T10:00:00Z',
     zone: 'UTC',
@@ -142,13 +205,48 @@ test('a later round becomes actionable precisely when the organizer opens it', (
   data.calls[0].milestones = call.milestones
   validateCatalog(data)
   opening.date = '2027-03-01'
+  validateCatalog(data)
+  const midnight = Date.parse('2027-03-01T00:00:00Z')
+  assert.equal(deadlineState(call, midnight - 1).status, 'Opens later')
+  assert.equal(deadlineState(call, midnight).status, 'Open')
+  assert.match(formatMilestoneDate(opening), /Start of day UTC.*time assumed/)
+  opening.date = '2027-03-17'
   assert.throws(() => validateCatalog(data), /Invalid round opening/)
+})
+
+test('a rolling presentation has no submission cutoff and is archived after its edition', () => {
+  const rolling = { milestones: [], rollingPresentationThrough: '2027-10-20' }
+  const end = deadlineInstant({ date: rolling.rollingPresentationThrough })
+  assert.deepEqual(deadlineState(rolling, end), { status: 'Open' })
+  assert.deepEqual(deadlineState(rolling, end + 1), {
+    status: 'Closed',
+    instant: end,
+  })
+  const data = structuredClone(directory)
+  Object.assign(data.calls[0], rolling)
+  validateCatalog(data)
+  data.calls[0].milestones = [paper]
+  assert.throws(() => validateCatalog(data), /Invalid rolling presentation/)
+})
+test('a published cutoff does not open a call whose submission portal is explicitly pending', () => {
+  const call = { awaitingOpening: true, milestones: [paper] }
+  const cutoff = deadlineInstant(paper)
+  assert.equal(deadlineState(call, cutoff - 60_000).status, 'Opens later')
+  assert.equal(deadlineState(call, cutoff + 60_000).status, 'Closed')
+  assert.equal(
+    deadlineState({ ...call, awaitingOpening: false }, cutoff).status,
+    'Open',
+  )
+  assert.equal(deadlineState({ ...call, milestones: [] }).status, 'Opens later')
 })
 
 test('verified calls exercise mandatory registration, a closed workshop and an unannounced deadline', () => {
   const now = Date.parse('2026-12-10')
   const lookup = (id: string) =>
-    deadlineState(calls.find((call) => call.id === id)!, now)
+    deadlineState(
+      calls.find((call) => call.id === id)!,
+      now,
+    )
   assert.equal(
     lookup('iticse-2027-computing-education-research').milestone?.label,
     'Required abstract (up to 250 words)',
@@ -158,7 +256,10 @@ test('verified calls exercise mandatory registration, a closed workshop and an u
     'Deadline to be announced',
   )
   assert.equal(
-    deadlineState(calls.find((call) => call.workshop)!, now).status,
+    deadlineState(
+      calls.find((call) => call.workshop)!,
+      now,
+    ).status,
     'Closed',
   )
 })

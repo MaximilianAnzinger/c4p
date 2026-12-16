@@ -28,12 +28,55 @@ test('a shared search restores keyword, topic, type and inclusive organizer date
   assert.deepEqual(searchCalls(restored, now), [])
 })
 
+test('areas and individual topics match either contribution type', () => {
+  const record = (id: string, type: string, topic: string): Call => ({
+    ...calls[0],
+    id,
+    type,
+    topics: [topic],
+  })
+  const records = [
+    record('testing', 'Tool paper', 'Software testing'),
+    record('games', 'Experience report', 'Game design'),
+    record('teaching', 'Experience report', 'Classroom practice'),
+    record('assessment', 'Tool paper', 'Assessment'),
+    record('wrong-type', 'Research paper', 'Game design'),
+    record('wrong-topic', 'Tool paper', 'Accessibility'),
+  ]
+  const params = query({ area: 'software-engineering', closed: '1' })
+  params.append('area', 'games')
+  params.append('topic', 'Classroom practice')
+  params.append('topic', 'Assessment')
+  params.append('type', 'Tool paper')
+  params.append('type', 'Experience report')
+  assert.deepEqual(ids(searchCalls(params, now, records)).sort(), [
+    'assessment',
+    'games',
+    'teaching',
+    'testing',
+  ])
+})
+
+test('unavailable selections cannot broaden a shared search', () => {
+  for (const filters of ['area=removed', 'topic=removed', 'type=removed']) {
+    assert.deepEqual(searchCalls(query(filters), now), [])
+  }
+})
+
 test('keywords match across the official conference name, track title and topics', () => {
-  assert.deepEqual(ids(searchCalls(query({ q: 'AI' }), now)), [
+  const examples = calls.filter((call) =>
+    [
+      'aied-2027-late-breaking-results',
+      'iticse-2027-experience-reports-and-tools',
+    ].includes(call.id),
+  )
+  assert.deepEqual(ids(searchCalls(query({ q: 'AI' }), now, examples)), [
     'aied-2027-late-breaking-results',
   ])
   assert.deepEqual(
-    ids(searchCalls(query({ q: 'INNOVATION reports classroom' }), now)),
+    ids(
+      searchCalls(query({ q: 'INNOVATION reports classroom' }), now, examples),
+    ),
     ['iticse-2027-experience-reports-and-tools'],
   )
   const workshop = searchCalls(
@@ -57,7 +100,7 @@ test('closed calls require explicit inclusion and order from most recently close
   const dated = (id: string, date: string): Call => ({
     ...regular,
     id,
-    milestones: [{ id: 'paper', label: 'Paper', date, kind: 'required' }],
+    milestones: [{ label: 'Paper', date, kind: 'required' }],
   })
   const records = [
     { ...regular, id: 'unknown', milestones: [] },
@@ -89,19 +132,17 @@ test('date bounds use the next eligible round and skip published future openings
     ...calls[0],
     milestones: [
       {
-        id: 'winter-abstract',
         round: 'Winter',
         label: 'Abstract',
         kind: 'required',
         date: '2026-11-01',
       },
-      { id: 'spring-paper', round: 'Spring', label: 'Paper', kind: 'required', date: '2027-03-15' },
+      { round: 'Spring', label: 'Paper', kind: 'required', date: '2027-03-15' },
     ],
   }
   const params = query('from=2027-03-15&to=2027-03-15')
   assert.deepEqual(searchCalls(params, now, [round]), [round])
   round.milestones.push({
-    id: 'spring-opens',
     kind: 'opens',
     label: 'Spring opens',
     date: '2027-01-01T10:00:00Z',
@@ -113,6 +154,10 @@ test('date bounds use the next eligible round and skip published future openings
     searchCalls(params, Date.parse('2027-01-01T10:00:00Z'), [round]),
     [round],
   )
+  round.milestones.pop()
+  round.awaitingOpening = true
+  assert.deepEqual(searchCalls(params, now, [round]), [])
+  assert.deepEqual(searchCalls(query(''), now, [round]), [round])
 })
 
 test('malformed, impossible, and inverted date bounds cannot silently broaden a search', () => {

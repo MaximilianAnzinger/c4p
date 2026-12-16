@@ -20,6 +20,13 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - run: go -C feed test -race ./...
+      - name: Render Kubernetes manifests
+        run: kubectl kustomize deploy/calendar
       - name: Build site with a local subscription endpoint
         run: npm run build
         env:
@@ -46,6 +53,8 @@ jobs:
           path: dist
 
   deploy:
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
     if: github.ref == 'refs/heads/main'
     needs: build
     runs-on: ubuntu-latest
@@ -62,3 +71,19 @@ jobs:
       - name: Publish site
         id: deployment
         uses: actions/deploy-pages@v4
+
+  verify-pages:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Verify the published directory and reporting links
+        run: npm run test:browser -- e2e/release.spec.ts --retries=2
+        env:
+          C4P_PAGES_URL: ${{ needs.deploy.outputs.page_url }}

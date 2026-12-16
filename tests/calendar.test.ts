@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { calendarEvents, projectCalendar } from '../src/calendar-data.ts'
+import { attendanceRange, calendarEvents, projectCalendar } from '../src/calendar-data.ts'
 import { calendarQuery, filterEvents } from '../src/calendar.ts'
-import { validateCatalog } from '../src/catalog.ts'
+import { formatEventDates, validateCatalog } from '../src/catalog.ts'
 import { directory } from '../src/data/directory.ts'
 
 test('calendar URLs encode only durable interests and date kinds', () => {
@@ -102,6 +102,7 @@ test('a currently empty required feed receives a newly published milestone', () 
 test('a series can have attendance dates before any call appears', () => {
   const data = structuredClone(directory)
   data.calls = []
+  data.editions = data.editions.filter(e => e.id === 'aied-2027')
   const events = projectCalendar(data)
   assert.equal(events.length, data.editions.length)
   assert.equal(filterEvents(events, new URLSearchParams('venue=aied')).length, 1)
@@ -119,6 +120,23 @@ test('rejects invalid attendance ranges and duplicate milestone IDs within a cal
   }
   delete edition.eventDates
   const call = data.calls[0]
+  call.milestones[0].id = 'explicit'
   call.milestones[1].id = call.milestones[0].id
   assert.throws(() => validateCatalog(data), /duplicate ID/)
+})
+
+test('attendance uses exact catalog dates and keeps qualified dates for the detail page', () => {
+  assert.deepEqual(attendanceRange('29 February–2 March 2028'), { start: '2028-02-29', end: '2028-03-02' })
+  assert.deepEqual(attendanceRange('3 July 2027'), { start: '2027-07-03', end: '2027-07-03' })
+  for (const text of ['Early November 2027 (tentative)', '12 or 13 July 2027', '30 February 2027', '19–18 July 2027']) {
+    assert.equal(attendanceRange(text), undefined)
+  }
+})
+
+test('an organizer note preserves the qualified attendance dates and original display', () => {
+  const edition = directory.editions.find(e => e.id === 'esem-2026')!
+  assert.equal(formatEventDates(edition.eventDates), '8–9 October 2026 (ESEM at ESEIW)')
+  const host = calendarEvents.find(e => e.id === 'conference.esem-2026')!
+  assert.equal(host.start, '2026-10-08')
+  assert.equal(host.end, '2026-10-10')
 })

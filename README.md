@@ -12,7 +12,7 @@ Install Node.js 24 or later, then run `npm ci` and `npm run dev`. Open the local
 
 Run `npm test` for the tests. Run `npm run build` to typecheck the application, validate the curated records, and generate static HTML in `dist/`. Use `npm run preview` to browse the production build.
 
-To run the Chromium browser tests, install the browser once with `npx playwright install --only-shell chromium`. After building, run `npm run test:browser`. The tests start their own production preview of `dist/`. To exercise subscriptions locally, set `VITE_CALENDAR_FEED_URL=http://127.0.0.1:4180/feed.ics` for both the build and the browser tests. Playwright starts a feed service connected to the preview's catalog.
+To run the Chromium tests, install the browser once with `npx playwright install --only-shell chromium`. After building, run `npm run test:browser`. The tests start a production preview of `dist/`. After deployment, the Pages workflow verifies the live directory, shared searches, direct track URLs and GitHub reporting links. To repeat that check, run `C4P_PAGES_URL=https://maximiliananzinger.github.io/c4p/ npm run test:browser -- e2e/release.spec.ts`.
 
 ## Publishing
 
@@ -20,27 +20,18 @@ Select **GitHub Actions** as the source in the repository’s **Settings → Pag
 
 The application code is licensed under the [MIT License](LICENSE).
 
-## Calendar subscriptions
-
-The Calendar page lets visitors combine conferences, topics and contribution types. **Open in calendar app** launches a subscription. **Copy subscription link** gives visitors an HTTPS URL they can paste into Fantastical’s **New Calendar Subscription**, Google Calendar’s **From URL**, or Outlook’s **Subscribe from web**. The subscription covers matching dates across all editions, including future additions. Calendar apps choose when to refresh.
-
-The Pages build publishes `/c4p/calendar/v1.json` with the same dates as the calendar view. A small Node service reads that snapshot and serves filtered iCalendar feeds from the VM. Set up the service once the Pages snapshot is available.
-
-1. On a VM with Docker and the Compose plugin, check out the release and run `docker compose up -d --build` from the repository root. The service listens on `127.0.0.1:8080`. Verify it with `curl --fail 'http://127.0.0.1:8080/feed.ics?venue=iticse&dates=required'`. A successful response begins with `BEGIN:VCALENDAR`.
-2. Point a durable public hostname at the VM. Route HTTPS traffic to the loopback port using the host’s reverse proxy. For example, with Caddy running on the host, replace the example hostname in this site block:
-
-   ```caddyfile
-   calendar.example.org {
-       reverse_proxy 127.0.0.1:8080
-   }
-   ```
-
-3. Verify the public feed with `curl --fail --head https://calendar.example.org/feed.ics`. Set the GitHub Actions **repository variable** `VITE_CALENDAR_FEED_URL` to the complete public HTTPS URL ending in `/feed.ics`. Run **Build and publish** on `main` to rebuild Pages. With the variable unset, visitors can still browse and filter dates.
-
-The service checks the published catalog on demand every five minutes and shares the cached data across subscribers. A failed refresh keeps the last good snapshot in memory. A fresh container returns HTTP 503 until it can load a valid snapshot. Use `docker compose logs calendar` to inspect refresh failures. Catalog edits become available after Pages publishes them. To upgrade the service itself, update the checkout and rerun `docker compose up -d --build`.
-
 ## Venue ratings
 
 Each recorded rating identifies the venue, rating system, original grade, ranking round, and publisher's source. Ratings from different systems can be selected together in search. The directory uses individually verified venue records.
 
-For CORE/ICORE, show grades alongside the conference and its full-length, fully refereed research papers. A workshop, poster, or other contribution can match its host's rating. Its listing links to the rated host by name. See the [publisher’s reporting and usage guidance](https://portal.core.edu.au/about.html). The application license covers the code. Ranking systems and third-party material retain their original attribution.
+For CORE/ICORE, the grade covers full-length, fully refereed research papers at the listed conference. For workshops, posters, and other contributions, the directory, search results, and call details display the grade beside the named host conference. The conference name links to the host’s ratings and each grade links to its publisher. See the [publisher’s reporting and usage guidance](https://portal.core.edu.au/about.html). The application license covers the code. Ranking systems and third-party material retain their original attribution.
+
+The China Computer Federation (CCF) also limits its conference recommendations to full or regular papers at the listed venue. Other tracks display CCF grades as host conference ratings. [CCF 2026 selection and scope](https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml)
+
+## Calendar subscriptions
+
+The Calendar page shows local deadlines and conference or workshop dates. Visitors can filter across conference series, topics, and contribution types, then open the feed in their calendar app or copy its HTTPS subscription URL. Matching dates from future editions appear on the next client refresh after publication.
+
+GitHub Pages publishes a calendar snapshot at `/c4p/calendar/v2.json`. A stateless Go service on Kubernetes filters the preformatted events and serves `/feed.ics`. The service uses the Go standard library and runs as an unprivileged user in a minimal container. See the [Kubernetes deployment guide](docs/calendar-deployment.md) for installing the image and connecting Pages to the feed.
+
+To exercise subscriptions locally with Go installed, set `VITE_CALENDAR_FEED_URL=http://127.0.0.1:4180/feed.ics` for both `npm run build` and `npm run test:browser`. Playwright starts the preview and the Go feed together. Run the service tests separately with `go -C feed test -race ./...`.

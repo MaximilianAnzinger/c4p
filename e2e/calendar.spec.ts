@@ -1,5 +1,7 @@
 import { expect, test } from '@playwright/test'
 import ICAL from 'ical.js'
+import { filterEvents } from '../src/calendar.ts'
+import { calendarEvents } from '../src/calendar-data.ts'
 
 const localFeed = 'http://127.0.0.1:4180/feed.ics'
 test.use({ timezoneId: 'Europe/Berlin' })
@@ -9,7 +11,7 @@ test('calendar dates are navigable with a keyboard and include the organizer cut
   await page.goto('./')
   await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: 'Calendar' }).click()
   await expect(page.getByRole('heading', { name: 'December 2026' })).toBeVisible()
-  await page.getByRole('button', { name: 'Next matching month' }).click()
+  await page.getByRole('button', { name: 'Next month', exact: true }).click()
   await expect(page.getByRole('heading', { name: 'January 2027' })).toBeVisible()
   const day = page.getByRole('button', { name: /12 January 2027, .*events?/ })
   await day.focus()
@@ -28,6 +30,7 @@ test('phone agenda lists a workshop and its host once and retains filters on rel
   await page.goto('calendar/?month=2026-08&dates=attendance')
   await expect(page.getByRole('button', { name: 'Agenda' })).toHaveAttribute('aria-pressed', 'true')
   await page.locator('summary').filter({ hasText: 'Filters' }).click()
+  await page.getByRole('checkbox', { name: 'ICER', exact: true }).check()
   await page.getByRole('checkbox', { name: 'Workshop paper', exact: true }).check()
   await page.getByRole('checkbox', { name: 'Work in progress', exact: true }).check()
   await page.reload()
@@ -70,6 +73,9 @@ test('the copied subscription URL retrieves matching dates beyond the displayed 
   expect(response.status()).toBe(200)
   expect(response.headers()['content-type']).toContain('text/calendar')
   const events = new ICAL.Component(ICAL.parse(await response.text())).getAllSubcomponents('vevent')
+  const expected = filterEvents(calendarEvents, url.searchParams)
+    .map(event => event.id + '@c4p.maximiliananzinger.github.io')
+  expect(events.map(event => event.getFirstPropertyValue('uid')).sort()).toEqual(expected.sort())
   const titles = events.map(event => event.getFirstPropertyValue('summary'))
   expect(titles).toContainEqual(expect.stringMatching(/Full paper.*ICER 2027/))
   expect(titles).toContainEqual(expect.stringMatching(/Full paper.*ITiCSE 2027/))
@@ -78,4 +84,13 @@ test('the copied subscription URL retrieves matching dates beyond the displayed 
   await expect(manual).toHaveCount(0)
   await copy.click()
   expect(new URL(await manual.inputValue()).searchParams.get('dates')).toBe('attendance')
+})
+
+test.describe('prerendered calendar', () => {
+  test.use({ javaScriptEnabled: false })
+  test('the published calendar route includes the calendar before JavaScript runs', async ({ page }) => {
+    await page.goto('calendar/')
+    await expect(page.getByRole('heading', { name: 'Calendar', exact: true })).toBeVisible()
+    await expect(page.getByRole('table', { name: 'Month calendar' })).toBeVisible()
+  })
 })
