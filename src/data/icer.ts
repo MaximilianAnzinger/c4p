@@ -57,6 +57,7 @@ export const icer: Directory = {
       review: 'Workshop co-chairs select participants.',
       milestones: [
         {
+          id: 'application',
           label: 'Project overview and application',
           date: '2026-06-19',
           zone: 'AoE',
@@ -69,6 +70,7 @@ export const icer: Directory = {
           kind: 'information',
         },
         {
+          id: 'white-paper',
           label: 'White paper for accepted participants',
           date: '2026-07-23',
           zone: 'AoE',
@@ -106,6 +108,7 @@ export const icer: Directory = {
       review: 'Double-anonymous peer review.',
       milestones: [
         {
+          id: 'abstract',
           label: 'Required title, abstract, and authors',
           date: '2026-02-20T23:59:00-12:00',
           zone: 'AoE',
@@ -119,6 +122,7 @@ export const icer: Directory = {
         },
         { label: 'Notification', date: '2026-04-17', kind: 'information' },
         {
+          id: 'conditional-revisions',
           label: 'Conditional revisions due',
           date: '2026-05-01T23:59:00-12:00',
           zone: 'AoE',
@@ -220,6 +224,7 @@ export const icer: Directory = {
       review: 'Double-anonymous peer review.',
       milestones: [
         {
+          id: 'abstract',
           label: 'Required title, abstract, and authors',
           date: '2027-04-02T23:59:00-12:00',
           zone: 'AoE',
@@ -233,6 +238,7 @@ export const icer: Directory = {
         },
         { label: 'Notification', date: '2027-05-28', kind: 'information' },
         {
+          id: 'conditional-revisions',
           label: 'Conditional revisions due',
           date: '2027-06-11T23:59:00-12:00',
           zone: 'AoE',

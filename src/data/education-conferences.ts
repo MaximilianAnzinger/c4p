@@ -615,7 +615,11 @@ export const educationConferences: Directory = {
       format: 'Anonymous Springer LNCS manuscript.',
       length: 'Up to 12 pages plus references.',
       review: doubleAnonymous,
-      eventDates: '16–18 June 2027 (main conference)',
+      eventDates: {
+        start: '2027-06-16',
+        end: '2027-06-18',
+        label: '16–18 June 2027 (main conference)',
+      },
       cfp: its + 'submission.html',
       dateSource: its,
       submit: 'https://easychair.org/conferences/?conf=its2027',

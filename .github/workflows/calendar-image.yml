@@ -1,0 +1,42 @@
+name: Publish calendar image
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'feed/**'
+      - '.dockerignore'
+      - '.github/workflows/calendar-image.yml'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: calendar-image-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          cache: false
+      - run: go -C feed test -race ./...
+      - name: Publish amd64 and arm64 images to GHCR
+        env:
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          image="ghcr.io/${GITHUB_REPOSITORY,,}-calendar"
+          docker buildx create --use
+          docker buildx build --file feed/Dockerfile --platform linux/amd64,linux/arm64 \
+            --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+            --tag "$image:main" --tag "$image:sha-$GITHUB_SHA" --push .

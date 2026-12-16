@@ -1,5 +1,5 @@
 import { Fragment } from 'react'
-import type { Call, Milestone } from './catalog'
+import { milestoneId, type Call, type Milestone } from './catalog'
 import { formatMilestoneDate } from './deadlines'
 
 function milestoneLabel(milestone: Milestone) {
@@ -54,7 +54,7 @@ export function KeyDates({ call, closed }: { call: Call; closed: boolean }) {
           {(round || rounds.size > 1) && <h3>{round || 'General dates'}</h3>}
           <ul className="dates">
             {milestones.map((m) => (
-              <li key={m.label + m.date}>
+              <li key={milestoneId(m)}>
                 <span>{milestoneLabel(m)}</span>
                 <strong>
                   <time dateTime={m.date}>{formatMilestoneDate(m)}</time>

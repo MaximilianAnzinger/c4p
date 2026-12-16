@@ -21,11 +21,11 @@ import {
   useLocation,
   useParams,
 } from 'react-router-dom'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { Clock, useNow } from './Clock'
 import { directorySchedule, type DirectoryTab } from './directorySchedule'
 import { KeyDates } from './KeyDates'
-import { calls, context, displayDate, editionPath, callStatus } from './catalog'
+import { calls, context, displayDate, editionPath, callStatus, formatEventDates } from './catalog'
 import { ConferenceDirectory, VenuePage, EditionPage } from './ConferencePages'
 import { DateRail } from './DateRail'
 import { SearchPage } from './SearchPage'
@@ -45,6 +45,7 @@ function Header() {
           </NavLink>
           <NavLink to="/search/">Search</NavLink>
           <NavLink to="/conferences/">Conferences</NavLink>
+          <NavLink to="/calendar/">Calendar</NavLink>
         </nav>
         <a className="button secondary nav-action" href={suggestCallUrl}>
           <Plus size={15} aria-hidden="true" />
@@ -139,7 +140,7 @@ function CallPage() {
           </span>
           <span>
             <CalendarDays aria-hidden="true" />
-            {call.eventDates ?? edition.eventDates}
+            {formatEventDates(call.eventDates ?? edition.eventDates)}
           </span>
           <span>{call.attendance ?? edition.format}</span>
           <strong className="status">{status}</strong>
@@ -223,7 +224,7 @@ function Missing() {
   )
 }
 
-export default function App() {
+export default function App({ calendarPage }: { calendarPage: ReactNode }) {
   const { pathname, hash } = useLocation()
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
@@ -241,6 +242,7 @@ export default function App() {
             <Route path="/" element={<Home />} />
             <Route path="/calls/:id/" element={<CallPage />} />
             <Route path="/search/" element={<SearchPage />} />
+            <Route path="/calendar/" element={calendarPage} />
             <Route path="/conferences/" element={<ConferenceDirectory />} />
             <Route path="/conferences/:venueId/" element={<VenuePage />} />
             <Route

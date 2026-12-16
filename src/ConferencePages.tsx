@@ -14,6 +14,7 @@ import {
   callStatus,
   calls,
   editionPath,
+  formatEventDates,
   editions,
   venuePath,
   venues,
@@ -121,7 +122,7 @@ export function VenuePage() {
                   {venue.acronym} {edition.year}
                 </strong>
                 <span>
-                  {edition.eventDates} · {edition.location}
+                  {formatEventDates(edition.eventDates)} · {edition.location}
                 </span>
               </Link>
             </li>
@@ -164,7 +165,7 @@ export function EditionPage() {
           </span>
           <span>
             <CalendarDays aria-hidden="true" />
-            {edition.eventDates}
+            {formatEventDates(edition.eventDates)}
           </span>
           <span>{edition.format}</span>
           <a className="edition-meta" href={edition.url}>

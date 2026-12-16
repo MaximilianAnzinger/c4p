@@ -1,0 +1,5 @@
+**
+!feed/
+!feed/*.go
+!feed/go.mod
+!feed/Dockerfile

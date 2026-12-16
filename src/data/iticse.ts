@@ -15,6 +15,7 @@ const paperTrack = {
   cfp: 'https://iticse.acm.org/2027/call-for-papers/',
   milestones: [
     {
+      id: 'abstract',
       label: 'Required abstract (up to 250 words)',
       date: '2027-01-11T23:59:00-12:00',
       zone: 'AoE',
@@ -153,7 +154,11 @@ export const iticse: Directory = {
       topics: ['Computing education', 'Doctoral research'],
       summary:
         'Doctoral candidates in computing education can submit a single-author description of their dissertation research for feedback. Selected candidates present at the consortium and main conference, give a poster, and publish their abstract in the proceedings.',
-      eventDates: '10–11 July 2027 (consortium), 12–14 July 2027 (conference)',
+      eventDates: {
+        start: '2027-07-10',
+        end: '2027-07-11',
+        label: '10–11 July 2027 (consortium), 12–14 July 2027 (conference)',
+      },
       length:
         '2-page research abstract, advisor nomination letter, and 1–2 page CV.',
       format:
@@ -180,6 +185,7 @@ export const iticse: Directory = {
       review: 'Dual-anonymous peer review.',
       milestones: [
         {
+          id: 'abstract',
           label: 'Required abstract (up to 250 words)',
           date: '2026-01-11T23:59:00-12:00',
           zone: 'AoE',

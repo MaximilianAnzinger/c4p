@@ -45,7 +45,7 @@ function edition(
   venue: string,
   year: number,
   location: string,
-  eventDates: string,
+  eventDates: Edition['eventDates'],
   url: string,
 ): Edition {
   return {
@@ -303,7 +303,11 @@ export const softwareEngineeringConferences: Directory = {
       'esem',
       2026,
       'Munich, Germany',
-      '8–9 October 2026 (ESEM at ESEIW)',
+      {
+        start: '2026-10-08',
+        end: '2026-10-09',
+        label: '8–9 October 2026 (ESEM at ESEIW)',
+      },
       researchr + '/home/eseiw-2026',
     ),
     edition(

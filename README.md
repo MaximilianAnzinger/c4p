@@ -27,3 +27,11 @@ Each recorded rating identifies the venue, rating system, original grade, rankin
 For CORE/ICORE, the grade covers full-length, fully refereed research papers at the listed conference. For workshops, posters, and other contributions, the directory, search results, and call details display the grade beside the named host conference. The conference name links to the host’s ratings and each grade links to its publisher. See the [publisher’s reporting and usage guidance](https://portal.core.edu.au/about.html). The application license covers the code. Ranking systems and third-party material retain their original attribution.
 
 The China Computer Federation (CCF) also limits its conference recommendations to full or regular papers at the listed venue. Other tracks display CCF grades as host conference ratings. [CCF 2026 selection and scope](https://www.ccf.org.cn/Academic_Evaluation/By_category/2026-03-31/870181.shtml)
+
+## Calendar subscriptions
+
+The Calendar page shows local deadlines and conference or workshop dates. Visitors can filter across conference series, topics, and contribution types, then open the feed in their calendar app or copy its HTTPS subscription URL. Matching dates from future editions appear on the next client refresh after publication.
+
+GitHub Pages publishes a calendar snapshot at `/c4p/calendar/v2.json`. A stateless Go service on Kubernetes filters the preformatted events and serves `/feed.ics`. The service uses the Go standard library and runs as an unprivileged user in a minimal container. See the [Kubernetes deployment guide](docs/calendar-deployment.md) for installing the image and connecting Pages to the feed.
+
+To exercise subscriptions locally with Go installed, set `VITE_CALENDAR_FEED_URL=http://127.0.0.1:4180/feed.ics` for both `npm run build` and `npm run test:browser`. Playwright starts the preview and the Go feed together. Run the service tests separately with `go -C feed test -race ./...`.
