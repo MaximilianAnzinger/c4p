@@ -31,7 +31,7 @@ test('the directory groups organizer dates, then orders calls within each date b
     ...calls[index],
     milestones: [{ ...paper, date }],
   }))
-  const open = directorySchedule(records, 'Open', Date.parse('2027-01-31'))
+  const open = directorySchedule(records, 'Upcoming', Date.parse('2027-01-31'))
   const closed = directorySchedule(records, 'Closed', Date.parse('2027-02-04'))
   assert.deepEqual(
     open.groups.map(({ key, rows }) => [key, rows.map((row) => row.call.id)]),
@@ -47,6 +47,44 @@ test('the directory groups organizer dates, then orders calls within each date b
       ['2027-02-01', [records[0].id, records[2].id]],
     ],
   )
+})
+
+test('Upcoming shows the first required deadline even before submissions open', () => {
+  const now = Date.parse('2026-12-16')
+  const las = calls.find((call) => call.id === 'las-2027-research-papers')!
+  const opening: Milestone = {
+    kind: 'opens',
+    date: '2027-01-01',
+    label: 'Portal opens',
+  }
+  const dated = { ...las, id: 'dated', milestones: [opening, paper, abstract] }
+  const undated = { ...las, id: 'undated', milestones: [opening] }
+  const records = [las, dated, undated]
+  const { groups, counts } = directorySchedule(records, 'Upcoming', now)
+  assert.deepEqual(counts, { Upcoming: 2, Announced: 1, Closed: 0 })
+  assert.deepEqual(
+    groups.map(({ day, rows }) => [day, rows[0].call.id, rows[0].label]),
+    [
+      ['2027-01-11', dated.id, 'Opens later · Abstract registration'],
+      ['2027-01-30', las.id, 'Opens later · Required abstract'],
+    ],
+  )
+  const announced = directorySchedule(records, 'Announced', now)
+  assert.equal(announced.groups[0].rows[0].call, undated)
+})
+
+test('an opening without a cutoff cannot hide another round’s deadline', () => {
+  const opening: Milestone = {
+    kind: 'opens',
+    date: '2027-01-01',
+    label: 'Portal opens',
+    round: 'Winter',
+  }
+  const cutoff = { ...paper, round: 'Spring' }
+  const call = { milestones: [opening, cutoff], awaitingOpening: true }
+  const now = Date.parse('2026-12-16')
+  assert.equal(deadlineState(call, now).milestone, opening)
+  assert.equal(deadlineState(call, now, 'cutoff').milestone, cutoff)
 })
 
 test('a mandatory registration limits new authors even when the paper remains due later', () => {
