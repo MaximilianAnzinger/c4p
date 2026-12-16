@@ -62,6 +62,45 @@ const csedu = 'https://csedu.scitevents.org/'
 const icl = 'https://icl-conference.org/icl2027/'
 const educon = 'https://educon-conference.org/2027/'
 const teem = 'https://2027.teemconference.eu/'
+const icalt = 'https://tc.computer.org/tclt/icalt-2027/'
+const icce = 'https://icce2026.csse.canterbury.ac.nz/'
+const ilrn = 'https://www.immersivelrn.org/ilrn2027/'
+const ilrnGuides =
+  'https://codex.immersivelrn.org/books/instructions-for-authors/page/'
+const ilrnSubmit = 'https://easychair.org/my/conference?conf=ilrn2027'
+const checked = '2026-12-15'
+
+function iccePapers(
+  track: string,
+  title: string,
+  summary: string,
+  topics: string[],
+): Call {
+  return {
+    ...paper,
+    checked,
+    id: 'icce-2026-' + track + '-full-papers',
+    edition: 'icce-2026',
+    title,
+    summary,
+    topics,
+    length: '8–10 pages.',
+    format: 'Use the ICCE paper template and identify the authors.',
+    review: 'Single-anonymous peer review.',
+    cfp: icce + 'cfp-' + track + '/',
+    dateSource: icce + 'important-dates/',
+    submit: 'https://easychair.org/my/conference?conf=icce2026',
+    milestones: [
+      {
+        ...due('Full manuscript', '2026-05-31T23:59:00Z', 'GMT'),
+        previousDate: '2026-05-12T23:59:00Z',
+      },
+      info('Decision', '2026-07-27'),
+      info('Final manuscript', '2026-08-18'),
+      info('Author registration', '2026-09-15'),
+    ],
+  }
+}
 
 const koliFull = {
   ...paper,
@@ -205,6 +244,24 @@ export const educationConferences: Directory = {
       id: 'teem',
       acronym: 'TEEM',
       name: 'International Conference on Technological Ecosystems for Enhancing Multiculturality',
+    },
+    {
+      id: 'icalt',
+      acronym: 'ICALT',
+      name: 'IEEE International Conference on Advanced Learning Technologies',
+      ratings: icore('B', 628),
+    },
+    {
+      id: 'icce',
+      acronym: 'ICCE',
+      name: 'International Conference on Computers in Education',
+      ratings: icore('C', 967),
+    },
+    {
+      id: 'ilrn',
+      acronym: 'iLRN',
+      name: 'International Conference of the Immersive Learning Research Network',
+      ratings: icore('C', 2266),
     },
   ],
   editions: [
@@ -356,6 +413,30 @@ export const educationConferences: Directory = {
       '20–23 October 2026',
       'In person',
       teem26,
+    ),
+    edition(
+      'icalt',
+      2027,
+      'Dortmund, Germany',
+      '19–22 July 2027',
+      'In person with online registration for non-authors',
+      icalt,
+    ),
+    edition(
+      'icce',
+      2026,
+      'Christchurch, New Zealand',
+      '30 November–4 December 2026',
+      'In person',
+      icce,
+    ),
+    edition(
+      'ilrn',
+      2027,
+      'Online and Daegu, South Korea',
+      '11–13 June online and 26–29 June 2027 in Daegu',
+      'Separate online and in-person programs',
+      ilrn + 'home/',
     ),
   ],
   calls: [
@@ -786,5 +867,118 @@ export const educationConferences: Directory = {
       'Study well-being, inclusion and resilience in digital or hybrid educational environments, including responses to cyberbullying and exclusion.',
       ['Digital well-being', 'Inclusion'],
     ),
+    {
+      ...paper,
+      checked,
+      id: 'icalt-2027-full-papers',
+      edition: 'icalt-2027',
+      title: 'Full papers',
+      summary:
+        'Report original research on technology-enhanced learning. The topical tracks include adaptive and personalized learning, AI and smart learning environments, learning analytics, and technology-enhanced assessment.',
+      topics: [
+        'Adaptive learning',
+        'AI in education',
+        'Learning analytics',
+        'Technology-enhanced learning',
+        'Assessment',
+      ],
+      length:
+        'Up to 5 pages including references, figures and tables. Abstracts are limited to 200 words.',
+      format: 'Anonymous PDF in the IEEE conference template.',
+      review: doubleAnonymous,
+      cfp: icalt,
+      awaitingOpening: true,
+      milestones: [
+        due('Full manuscript', '2027-01-15T23:59:00-08:00', 'Pacific Time'),
+        info('Decision', '2027-04-12'),
+        info('Final manuscript and author registration', '2027-05-10T23:59:00-07:00'),
+      ],
+    },
+    iccePapers(
+      'c1',
+      'C1 · AI in Education, Intelligent Tutoring Systems and Adaptive Learning',
+      'Investigate how intelligent, interactive or adaptive environments support learning. The track welcomes work on tutoring, learner modeling, generative AI and the evaluation of educational agents.',
+      ['AI in education', 'Adaptive learning', 'Intelligent tutoring systems', 'User modeling'],
+    ),
+    iccePapers(
+      'c2',
+      'C2 · Computer-Supported Collaborative Learning and Learning Sciences',
+      'Study how people learn together with technology, including the design and evaluation of collaborative learning environments.',
+      ['Computer-supported collaborative learning', 'Learning sciences', 'Collaborative learning'],
+    ),
+    iccePapers(
+      'c3',
+      'C3 · Advanced Learning Technologies, Learning Analytics, Platforms and Infrastructure',
+      'Investigate learning platforms and infrastructure or analyze learning data to understand and support teaching and learning.',
+      ['Learning analytics', 'Learning technologies', 'Learning infrastructure'],
+    ),
+    iccePapers(
+      'c4',
+      'C4 · Technology-Enhanced Learning for Mobility of Learners and Learning Experiences',
+      'Study how mobile, ubiquitous or immersive technology supports learning across settings.',
+      ['Technology-enhanced learning', 'Learning design', 'Digital learning'],
+    ),
+    iccePapers(
+      'c5',
+      'C5 · Educational Gamification and Game-Based Learning',
+      'Study how games or gamified environments support learning, including their design and evaluation.',
+      ['Game-based learning', 'Gamification', 'Learning sciences'],
+    ),
+    iccePapers(
+      'c6',
+      'C6 · Technology-Enhanced Language Learning',
+      'Examine how educational technologies support language teaching and learning, including assessment and feedback.',
+      ['Technology-enhanced learning', 'Assessment', 'Educational technology'],
+    ),
+    iccePapers(
+      'c7',
+      'C7 · Practice-Driven Research, Teacher Professional Development and Policy of ICT in Education',
+      'Study educational technology in practice, teacher development, or policies that support its use in education.',
+      ['Classroom practice', 'Education policy', 'Educational technology'],
+    ),
+    {
+      ...paper,
+      checked,
+      id: 'ilrn-2027-academic-full-papers',
+      edition: 'ilrn-2027',
+      title: 'Academic stream full papers',
+      summary:
+        'Report original research on immersive learning, such as AI-supported XR, simulations, or virtual learning environments. Register the title and abstract before uploading the paper.',
+      topics: ['Educational technology', 'AI in education', 'Experiential learning', 'Learning design'],
+      length: '12–15 pages including references.',
+      format: 'Anonymous manuscript in the Springer LNCS template.',
+      review: 'Double-anonymous review. The Springer proceedings require at least three reviews per paper.',
+      cfp: ilrnGuides + 'academic-stream-submissions',
+      dateSource: ilrn + 'call-for-proposals/',
+      submit: ilrnSubmit,
+      milestones: [
+        { ...due('Required title and abstract', '2026-10-11'), previousDate: '2026-10-04' },
+        { ...due('Full manuscript', '2026-10-25'), previousDate: '2026-10-18' },
+        info('Decision', '2026-12-18'),
+        info('Final manuscript', '2027-02-01'),
+        info('Author registration', '2027-02-15'),
+      ],
+    },
+    {
+      checked,
+      id: 'ilrn-2027-ilead',
+      edition: 'ilrn-2027',
+      title: 'iLEAD practice, design and research-to-practice extended abstracts',
+      type: 'Extended abstract',
+      summary:
+        'Describe an immersive learning implementation, share design lessons, or translate research findings into guidance for practitioners. Choose the corresponding iLEAD submission type in EasyChair.',
+      topics: ['Educational technology', 'Experiential learning', 'Learning design', 'Teaching practice'],
+      length: 'Usually 2–5 pages including references. Up to 6 pages with figures or tables.',
+      format: 'Anonymous abstract in the iLRN proceedings template.',
+      review: 'Double-anonymous review by two or three independent reviewers.',
+      cfp: ilrnGuides + 'ilead-stream-submissions',
+      dateSource: ilrn + 'call-for-proposals/',
+      submit: ilrnSubmit,
+      milestones: [
+        due('Extended abstract', '2027-01-12'),
+        info('Decision', '2027-02-08'),
+        info('Final manuscript', '2027-03-01'),
+      ],
+    },
   ],
 }
