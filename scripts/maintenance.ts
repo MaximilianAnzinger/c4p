@@ -1,0 +1,82 @@
+import {
+  calls,
+  editions,
+  venues,
+  callPath,
+  editionPath,
+  type Call,
+  type Edition,
+} from '../src/catalog.ts'
+import { deadlineState } from '../src/deadlines.ts'
+
+export const site = 'https://maximiliananzinger.github.io/c4p'
+export type Issue = {
+  number: number
+  title: string
+  body: string
+  author: { login: string }
+}
+
+export function reminder(call: Call, now: number) {
+  const { status, instant, milestone } = deadlineState(call, now, 'cutoff')
+  if (status === 'Closed') return
+  const day = 86400000
+  const age = (now - Date.parse(call.checked)) / day
+  if (call.awaitingOpening) return 'Check portal opening'
+  if (
+    milestone?.kind === 'required' &&
+    instant &&
+    instant - now <= 14 * day &&
+    age >= 30
+  )
+    return 'Check for extension'
+  if (age >= 90) return 'Reverify'
+}
+
+export function sources(edition: Edition) {
+  const tracks = calls.filter((c) => c.edition === edition.id)
+  return [
+    edition.url,
+    ...tracks.flatMap((c) => [c.cfp, c.dateSource, c.submit]),
+  ].filter((url): url is string => !!url)
+}
+
+export const links = new Set([
+  ...editions.flatMap(sources),
+  ...venues.flatMap((v) => v.ratings?.map((r) => r.url) ?? []),
+])
+
+export function findReport(issues: Issue[], edition: Edition) {
+  const venue = venues.find((v) => v.id === edition.venue)!
+  const references = [
+    site + editionPath(edition),
+    ...calls
+      .filter((c) => c.edition === edition.id)
+      .map((c) => site + callPath(c)),
+  ]
+  return (
+    issues.find(
+      (issue) =>
+        references.some((ref) => issue.body.includes(ref)) ||
+        issue.title.startsWith(
+          'Correction · ' + venue.acronym + ' ' + edition.year + ' · ',
+        ),
+    ) ??
+    issues.find((issue) =>
+      sources(edition).some(
+        (url) =>
+          issue.body.split(/\s+/).includes(url) &&
+          !editions.some(
+            (other) => other.id !== edition.id && sources(other).includes(url),
+          ),
+      ),
+    )
+  )
+}
+
+export function confirmed(previous: string, url: string, status: number) {
+  return (
+    [404, 410].includes(status) &&
+    previous.split('\n').includes('- Missing: <' + url + '>')
+  )
+}
