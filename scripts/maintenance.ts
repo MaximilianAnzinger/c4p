@@ -78,13 +78,13 @@ export function findReport(open: Issue[], edition: Edition) {
   )
 }
 
-export function confirmed(previous: string, url: string, status: number) {
-  return (
-    [404, 410].includes(status) &&
-    ['Missing', 'Reported'].some((state) =>
-      previous.split('\n').includes('- ' + state + ': <' + url + '>'),
-    )
-  )
+export function linkStatus(previous: string, url: string, status: number) {
+  if (previous.split('\n').includes('- Reported: <' + url + '>'))
+    return 'Reported'
+  if (![404, 410].includes(status)) return status || 'Unreachable'
+  return previous.split('\n').includes('- Missing: <' + url + '>')
+    ? 'Repeated'
+    : 'Missing'
 }
 
 export type Message = Pick<Issue, 'author' | 'body'>

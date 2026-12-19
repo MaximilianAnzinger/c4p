@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { calls, context, callPath } from '../src/catalog.ts'
 import {
   unreported,
-  confirmed,
+  linkStatus,
   findReport,
   reminder,
   site,
@@ -30,10 +30,19 @@ test('reuse the reporter thread and only escalate consecutive missing responses'
     'https://new.example',
   ])
   assert.equal(findReport([issue], context(call).edition), issue)
-  assert.equal(confirmed('', call.cfp, 404), false)
-  assert.equal(confirmed('- Reported: <' + call.cfp + '>', call.cfp, 404), true)
-  assert.equal(confirmed('- Missing: <' + call.cfp + '>', call.cfp, 410), true)
-  assert.equal(confirmed('- Missing: <' + call.cfp + '>', call.cfp, 403), false)
+  assert.equal(linkStatus('', call.cfp, 404), 'Missing')
+  assert.equal(
+    linkStatus('- Missing: <' + call.cfp + '>', call.cfp, 410),
+    'Repeated',
+  )
+  assert.equal(linkStatus('- Missing: <' + call.cfp + '>', call.cfp, 403), 403)
+  let state = 'Reported'
+  for (const status of [0, 404, 404]) {
+    state = String(
+      linkStatus('- ' + state + ': <' + call.cfp + '>', call.cfp, status),
+    )
+    assert.equal(state, 'Reported')
+  }
 })
 
 test('prioritize approaching cutoffs and skip closed calls', () => {

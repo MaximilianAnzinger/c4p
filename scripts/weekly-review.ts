@@ -5,7 +5,7 @@ import {
   bot,
   unreported,
   type Message,
-  confirmed,
+  linkStatus,
   findReport,
   links,
   reminder,
@@ -39,7 +39,7 @@ const lines = [
   '## Freshness',
 ]
 const failures = new Map<string, number>()
-const reported = new Set<string>()
+const statuses = new Map<string, string | number>()
 const queue = [...links]
 async function checkLinks() {
   while (queue.length) {
@@ -55,6 +55,8 @@ async function checkLinks() {
   }
 }
 await Promise.all(Array.from({ length: 5 }, checkLinks))
+for (const [url, status] of failures)
+  statuses.set(url, linkStatus(previous, url, status))
 for (const edition of editions) {
   const name =
     venues.find((v) => v.id === edition.venue)!.acronym + ' ' + edition.year
@@ -71,17 +73,11 @@ for (const edition of editions) {
   )
     reasons.add('Look for next edition')
   if (reasons.size) lines.push('- ' + link + ' — ' + [...reasons].join(', '))
-  const missing = [...new Set(sources(edition))].filter((url) =>
-    confirmed(previous, url, failures.get(url) ?? 0),
-  )
-  if (!missing.length) continue
-  const report = findReport(issues, edition)
-  for (const url of missing) reported.add(url)
-  // Respect closed threads until the URL recovers and fails again.
-  const pending = missing.filter(
-    (url) => !previous.includes('- Reported: <' + url + '>'),
+  const pending = [...new Set(sources(edition))].filter(
+    (url) => statuses.get(url) === 'Repeated',
   )
   if (!pending.length) continue
+  const report = findReport(issues, edition)
   const comments: Message[] = report
     ? JSON.parse(
         gh(
@@ -120,18 +116,14 @@ lines.push(
   '## Link checks',
   'Only repeated 404 or 410 responses on edition and call links trigger a report. Other errors and ranking sources need manual review.',
 )
-for (const [url, status] of [...failures].sort()) {
-  lines.push(
-    '- ' +
-      (reported.has(url)
+for (const [url, status] of [...statuses].sort()) {
+  const label =
+    status === 'Repeated'
+      ? editions.some((e) => sources(e).includes(url))
         ? 'Reported'
-        : [404, 410].includes(status)
-          ? 'Missing'
-          : status || 'Unreachable') +
-      ': <' +
-      url +
-      '>',
-  )
+        : 'Missing'
+      : status
+  lines.push('- ' + label + ': <' + url + '>')
 }
 const body = lines.join('\n')
 if (digest) gh('issue', 'edit', String(digest.number), '--body', body)
