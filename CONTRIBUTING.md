@@ -2,6 +2,23 @@
 
 Use **Suggest a call** on the website to send the conference or call name and its official announcement. For an existing entry, open its call page and select **Report a correction**. The form carries the page URL into GitHub so the maintainer knows which edition and track to check. For website bugs and feature requests, open a blank issue in the [issue tracker](https://github.com/MaximilianAnzinger/c4p/issues/new/choose).
 
+## Change the website
+
+Start a branch from `main`. Use Node.js 24 to match CI (`nvm use` if you use nvm), then follow the [local setup](README.md#local-development).
+
+- Start with [App.tsx](src/App.tsx) for routes. Page components and styles live in [src](src/), with shared UI in [src/components](src/components/).
+- Cover behavior changes in [unit tests](tests/) or [Playwright tests](e2e/). To run the same build and browser checks as CI, run these commands from the repository root.
+
+```sh
+npm ci
+npm test
+npm run build
+npx playwright install --only-shell chromium
+npm run test:browser
+```
+
+Open a PR against `main`. Explain the change and how you tested it. For visual changes, attach desktop and mobile screenshots before and after the change, using the same page and filters. For new views, include just the result. Remove unused template sections.
+
 ## Review a data report
 
 From this checkout, run `$curate-cfp-data` in Codex or `/curate-cfp-data` in Claude Code to process the open `cfp-data` queue. A report for a conference or any of its tracks triggers a check of all manuscript calls in that edition. The skill uses an authenticated GitHub CLI (`gh`), web search and independent reviewer agents to include the verified additions and corrections in the same data PR.
