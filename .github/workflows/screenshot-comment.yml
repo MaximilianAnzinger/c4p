@@ -1,0 +1,92 @@
+name: Screenshot comment
+on:
+  workflow_run:
+    workflows: [Capture screenshots]
+    types: [completed]
+
+permissions:
+  actions: read
+  contents: write
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+    steps:
+      # Never check out or execute PR code in the write-enabled job.
+      - run: |
+          set -eu
+          pr=$(gh api --paginate "repos/$GH_REPO/pulls?per_page=100" |
+            jq -sr --slurpfile event "$GITHUB_EVENT_PATH" '
+              $event[0].workflow_run as $run |
+              [.[][] | select(.head.sha == $run.head_sha and
+                .head.ref == $run.head_branch and .head.repo.id == $run.head_repository.id and
+                (.number == ($run.pull_requests[0].number // .number))) | .number]
+              | if length == 1 then .[0] else empty end')
+          [ -n "$pr" ] || exit 0
+          gh run download "$RUN" -n screenshots -D images
+          git init -q -b review-images publish
+          gh auth setup-git
+          cd publish
+          git remote add origin "https://github.com/$GH_REPO.git"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 -I - <<'PYTHON'
+          from pathlib import Path
+          from PIL import Image
+
+          for page in ('home', 'search', 'map', 'conferences', 'edition', 'call'):
+              for width in (1280, 390):
+                  view = f'{page}-{width}'
+                  pair = {}
+                  for side in ('before', 'after'):
+                      path = Path('../images') / f'{view}-{side}.png'
+                      if path.is_symlink() or not path.is_file() or path.stat().st_size > 2000000:
+                          raise ValueError(path)
+                      with Image.open(path, formats=['PNG']) as image:
+                          if image.size != (width, 900):
+                              raise ValueError(path)
+                          pair[side] = Image.frombytes('RGB', image.size, image.convert('RGB').tobytes())
+                  if pair['before'] != pair['after']:
+                      for side, image in pair.items():
+                          image.save(f'{view}-{side}.png')
+                      with open('../changed', 'a') as changes:
+                          print(view, file=changes)
+          PYTHON
+          test "$(gh api "repos/$GH_REPO/pulls/$pr" --jq .head.sha)" = "${{ github.event.workflow_run.head_sha }}" || exit 0
+          marker='<!-- c4p-screenshots -->'
+          id=$(gh api --paginate "repos/$GH_REPO/issues/$pr/comments" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          if [ ! -s ../changed ]; then
+            if [ -n "$id" ]; then gh api -X DELETE "repos/$GH_REPO/issues/comments/$id"; fi
+            exit 0
+          fi
+          git add -- *.png
+          tree=$(git write-tree)
+          for attempt in 1 2 3; do
+            parent=()
+            if git fetch --depth=1 origin review-images; then parent=(-p FETCH_HEAD); fi
+            sha=$(git commit-tree "$tree" "${parent[@]}" -m "Review images for PR #$pr (run $RUN)")
+            if git push origin "$sha:refs/heads/review-images"; then break; fi
+            if [ "$attempt" = 3 ]; then exit 1; fi
+          done
+          url="https://raw.githubusercontent.com/$GH_REPO/$sha"
+          {
+            echo "$marker"
+            echo '### Changed views'
+            echo '| View and width | Before | After |'
+            echo '| --- | --- | --- |'
+            while read -r view; do
+              echo "| $view | ![$view before]($url/$view-before.png) | ![$view after]($url/$view-after.png) |"
+            done < ../changed
+          } > body.md
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@body.md
+          else
+            gh pr comment "$pr" -F body.md
+          fi
