@@ -36,18 +36,30 @@ jobs:
           git remote add origin "https://github.com/$GH_REPO.git"
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          # Only fixed, flat PNG filenames can enter the independent image branch.
-          for view in {home,search,map,conferences,edition,call}-{1280,390}; do
-            for side in before after; do
-              file="../images/$view-$side.png"
-              test -f "$file" && test ! -L "$file" && test "$(stat -c%s "$file")" -lt 2000000 || exit 1
-              test "$(head -c8 "$file" | od -An -tx1 | tr -d ' ')" = 89504e470d0a1a0a
-            done
-            if ! cmp -s "../images/$view-before.png" "../images/$view-after.png"; then
-              cp "../images/$view-"{before,after}.png .
-              echo "$view" >> ../changed
-            fi
-          done
+          sudo apt-get install -y python3-pil
+          /usr/bin/python3 -I - <<'PYTHON'
+          from pathlib import Path
+          from PIL import Image
+
+          for page in ('home', 'search', 'map', 'conferences', 'edition', 'call'):
+              for width in (1280, 390):
+                  view = f'{page}-{width}'
+                  pair = {}
+                  for side in ('before', 'after'):
+                      path = Path('../images') / f'{view}-{side}.png'
+                      if path.is_symlink() or not path.is_file() or path.stat().st_size > 2000000:
+                          raise ValueError(path)
+                      with Image.open(path, formats=['PNG']) as image:
+                          if image.size != (width, 900):
+                              raise ValueError(path)
+                          pair[side] = Image.frombytes('RGB', image.size, image.convert('RGB').tobytes())
+                  if pair['before'] != pair['after']:
+                      for side, image in pair.items():
+                          image.save(f'{view}-{side}.png')
+                      with open('../changed', 'a') as changes:
+                          print(view, file=changes)
+          PYTHON
+          test "$(gh api "repos/$GH_REPO/pulls/$pr" --jq .head.sha)" = "${{ github.event.workflow_run.head_sha }}" || exit 0
           marker='<!-- c4p-screenshots -->'
           id=$(gh api --paginate "repos/$GH_REPO/issues/$pr/comments" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
           if [ ! -s ../changed ]; then
