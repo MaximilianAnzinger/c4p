@@ -71,6 +71,7 @@ export const edm: Directory = {
       venue: 'edm',
       year: 2027,
       location: 'Adelaide, Australia',
+      placeIds: ['adelaide'],
       eventDates: '18–23 July 2027',
       format: 'Attendance format to be announced',
       url: site,

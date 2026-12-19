@@ -1,3 +1,4 @@
+import { HostLocation } from './ConferenceMap'
 import { correctionUrl, suggestCallUrl, repositoryUrl } from './contributions'
 import { CallRankings, CallTitle, CallTopics, trackTitle } from './CallParts'
 import {
@@ -192,6 +193,7 @@ function CallPage() {
               </a>
             )}
           </section>
+          <HostLocation edition={edition} />
           <div className="source-note">
             Sources checked {displayDate(call.checked)}
             {call.dateSource && (
