@@ -168,7 +168,7 @@ test('all eight release venues link to an edition with an official source', asyn
     await page.goto('conferences/')
     await page
       .getByRole('link', {
-        name: new RegExp('^Latest edition: ' + venue + ' '),
+        name: new RegExp('^Latest edition · 20[0-9]{2} for ' + venue + '$'),
       })
       .click()
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
