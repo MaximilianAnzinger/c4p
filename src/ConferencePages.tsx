@@ -73,12 +73,9 @@ export function ConferenceDirectory() {
                   <span>{venue.name}</span>
                 </Link>
                 {latest && (
-                  <Link
-                    className="edition-meta"
-                    to={editionPath(latest)}
-                    aria-label={`Latest edition: ${venue.acronym} ${latest.year}`}
-                  >
-                    Latest edition · {latest.year}{' '}
+                  <Link className="edition-meta" to={editionPath(latest)}>
+                    Latest edition · {latest.year}
+                    <span className="sr-only"> for {venue.acronym}</span>
                     <ChevronRight size={16} aria-hidden="true" />
                   </Link>
                 )}
