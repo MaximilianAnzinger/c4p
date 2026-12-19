@@ -1,13 +1,36 @@
 import { useState } from 'react'
-import { Check, Link2, Search, SlidersHorizontal } from 'lucide-react'
+import { Check, Link2, List, Map as MapIcon, Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { ComparisonRows } from './ComparisonRows'
-import { venues } from './catalog'
+import { context, editions, venues } from './catalog'
+import { ConferenceMap } from './ConferenceMap'
+import { placesFor } from './locations'
 import { FilterChoice, SearchFacets } from './SearchFacets'
 import { ratingKey, ratingOptions } from './ratings'
 import { useNow } from './Clock'
-import { searchStatus, searchWithFacets, validRange } from './search'
+import { locationKeys, searchStatus, searchWithFacets, validRange } from './search'
 import { topicGroups } from './topics'
+import './search.css'
+
+const places = editions.flatMap(placesFor)
+const locationLabels = {
+  continent: 'All continents',
+  region: 'All regions',
+  country: 'All countries',
+  city: 'All cities',
+}
+
+function locationOptions(params: URLSearchParams, index: number) {
+  const key = locationKeys[index]
+  const parents = locationKeys.slice(0, index)
+  const options = new Set<string>()
+  for (const place of places) {
+    const value = place[key]
+    if (value && parents.every((k) => !params.get(k) || place[k] === params.get(k)))
+      options.add(value)
+  }
+  return [...options].sort((a, b) => a.localeCompare(b, 'en'))
+}
 
 const statuses = [
   ['active', 'All except closed'],
@@ -25,10 +48,13 @@ const listedRatings = new Set(
 export function SearchPage() {
   const [params, setParams] = useSearchParams()
   const [copied, setCopied] = useState('')
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const [manualLink, setManualLink] = useState('')
   const { results, counts } = searchWithFacets(params, useNow())
   const status = searchStatus(params)
-  const hasFilters = params.size > 0
+  const mapView = params.get('view') === 'map'
+  const hasFilters = [...params.keys()].some((key) => key !== 'view')
+  const hasLocation = locationKeys.some((key) => params.get(key))
   const selectedRatings = new Set(params.getAll('rating').filter(Boolean))
   function apply(next: URLSearchParams) {
     setParams(next, { replace: true, preventScrollReset: true })
@@ -51,6 +77,12 @@ export function SearchPage() {
     else next.delete(key)
     apply(next)
   }
+  function selectLocation(key: typeof locationKeys[number], value: string) {
+    const next = new URLSearchParams(params)
+    for (const field of locationKeys.slice(locationKeys.indexOf(key))) next.delete(field)
+    if (value) next.set(key, value)
+    apply(next)
+  }
   function setStatus(value: typeof status) {
     const next = new URLSearchParams(params)
     next.delete('open')
@@ -60,7 +92,7 @@ export function SearchPage() {
     apply(next)
   }
   function clear() {
-    apply(new URLSearchParams())
+    apply(new URLSearchParams(mapView ? 'view=map' : ''))
   }
   async function share() {
     const url = window.location.href
@@ -104,7 +136,60 @@ export function SearchPage() {
           onChange={(event) => update('q', event.target.value)}
         />
       </label>
+      <div className="destination-filters">
+        {locationKeys.map((key, index) => {
+          const selected = params.get(key) ?? ''
+          const options = locationOptions(params, index)
+          return (
+            <label key={key} className="field">
+              <span className="sr-only">{key[0].toUpperCase() + key.slice(1)}</span>
+              <select
+                value={selected}
+                title={selected || locationLabels[key]}
+                onChange={(e) => selectLocation(key, e.target.value)}
+              >
+                <option value="">{locationLabels[key]}</option>
+                {selected && !options.includes(selected) && (
+                  <option value={selected}>{selected} (unavailable)</option>
+                )}
+                {options.map((value) => (
+                  <option key={value}>{value}</option>
+                ))}
+              </select>
+            </label>
+          )
+        })}
+        <div className="segments" role="group" aria-label="Search view">
+          <button aria-pressed={!mapView} onClick={() => update('view', '')}>
+            <List size={16} aria-hidden="true" /> List
+          </button>
+          <button aria-pressed={mapView} onClick={() => update('view', 'map')}>
+            <MapIcon size={16} aria-hidden="true" /> Map
+          </button>
+        </div>
+        {hasLocation && (
+          <button className="text-button" onClick={() => selectLocation('continent', '')}>
+            Clear location
+          </button>
+        )}
+      </div>
+      {mapView && results.length > 0 && (
+        <ConferenceMap
+          editions={[...new Set(results.map((call) => context(call).edition))]}
+          onSelect={selectLocation}
+        />
+      )}
       <div className="search-layout">
+        {mapView && (
+          <button
+            className="button secondary map-filters-toggle"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen(!filtersOpen)}
+          >
+            <SlidersHorizontal size={16} aria-hidden="true" />
+            {filtersOpen ? 'Hide filters' : 'More filters'}
+          </button>
+        )}
         <aside className="filter-panel" aria-label="Search filters">
           <div className="filter-heading">
             <h2>

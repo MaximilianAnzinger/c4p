@@ -1,4 +1,5 @@
 import { directory } from './data/directory.ts'
+import { placesFor } from './locations.ts'
 import { ratingSystemId } from './ratings.ts'
 import { deadlineInstant, deadlineState, validDate } from './deadlines.ts'
 export { displayDate, validDate } from './deadlines.ts'
@@ -109,6 +110,19 @@ export function validateCatalog(data = directory) {
   for (const edition of data.editions) {
     if (!data.venues.some((venue) => venue.id === edition.venue))
       throw Error('Missing host for ' + edition.id)
+    for (const { city, lat, lon } of placesFor(edition)) {
+      if (city === undefined && lat === undefined && lon === undefined) continue
+      if (
+        !city ||
+        lat === undefined ||
+        !Number.isFinite(lat) ||
+        Math.abs(lat) > 90 ||
+        lon === undefined ||
+        !Number.isFinite(lon) ||
+        Math.abs(lon) > 180
+      )
+        throw Error('Invalid map location for ' + edition.id)
+    }
   }
   for (const call of data.calls) {
     if (call.workshop && call.fullResearchPaper)

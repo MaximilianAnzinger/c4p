@@ -1,0 +1,112 @@
+.conference-map {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: white;
+}
+.atlas {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  height: clamp(210px, 42vw, 460px);
+  background: #eff4fa;
+}
+.atlas svg {
+  position: absolute;
+  inset: 0;
+}
+.atlas path {
+  fill: #d7dfeb;
+  stroke: #f7faff;
+  stroke-width: 0.8;
+  vector-effect: non-scaling-stroke;
+}
+.atlas .host-country {
+  fill: #bcb5ee;
+}
+.conference-map .host-country:hover {
+  cursor: pointer;
+  fill: #9e92e8;
+}
+.host-pin,
+.city-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border: 2px solid white;
+  background: var(--accent);
+  color: white;
+  box-shadow: 0 2px 6px #28205144;
+}
+.city-pin {
+  height: 33px;
+  width: 33px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.city-pin:is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--ink);
+  z-index: 1;
+}
+.map-caption,
+.map-choices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 16px;
+  padding: 14px 18px;
+  color: var(--muted);
+  font-size: 14px;
+}
+.map-choices {
+  border-bottom: 1px solid var(--line);
+}
+.map-caption strong {
+  color: var(--ink);
+}
+.host-location .atlas {
+  height: 170px;
+  border-radius: 10px;
+}
+.host-pin {
+  height: 17px;
+  width: 17px;
+  box-shadow: 0 0 0 6px #5143b02b;
+}
+.pin-label {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: 24px;
+  background: var(--ink);
+  padding: 4px 9px;
+  border-radius: 6px;
+  white-space: nowrap;
+  font-size: 13px;
+}
+.panel.host-location p {
+  margin: 12px 0 4px;
+}
+.host-location .rating-link {
+  margin-right: 12px;
+}
+.edition-overview:not(:has(.host-location)) {
+  display: block;
+}
+.city-pin .pin-label {
+  bottom: 36px;
+}
+.host-location small {
+  display: block;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+.conference-page .host-location h2 {
+  margin: 0;
+}
+@media (max-width: 720px) {
+  .edition-overview .host-location {
+    grid-row: 1;
+  }
+}

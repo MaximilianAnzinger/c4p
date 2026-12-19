@@ -173,3 +173,19 @@ test('malformed, impossible, and inverted date bounds cannot silently broaden a 
   }
   assert.equal(validRange(query('from=&to=2028-02-29')), true)
 })
+
+test('destination filters match a single host of a multi-country edition', () => {
+  const params = query({ view: 'map', continent: 'Asia', country: 'Japan', closed: '1' })
+  const ijcai = calls.filter((call) => call.edition === 'ijcai-2027')
+  assert.ok(ijcai.length)
+  assert.equal(searchCalls(params, now, ijcai).length, ijcai.length)
+  params.set('city', 'Hengqin')
+  assert.deepEqual(searchCalls(params, now, ijcai), [])
+  params.set('country', 'China')
+  assert.equal(searchCalls(params, now, ijcai).length, ijcai.length)
+})
+
+test('map view alone keeps all calls and unavailable locations never broaden results', () => {
+  assert.deepEqual(searchCalls(query('view=map'), now), searchCalls(query(''), now))
+  assert.deepEqual(searchCalls(query('country=removed'), now), [])
+})
