@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { calls, context, callPath } from '../src/catalog.ts'
 import {
+  unreported,
   confirmed,
   findReport,
   reminder,
@@ -12,10 +13,22 @@ test('reuse the reporter thread and only escalate consecutive missing responses'
   const call = calls[0]
   const issue = {
     number: 1,
+    labels: [{ name: 'cfp-data' }],
     title: 'Correction',
     body: site + callPath(call),
     author: { login: 'reporter' },
   }
+  assert.equal(
+    findReport([{ ...issue, labels: [] }], context(call).edition),
+    undefined,
+  )
+  const first = {
+    author: { login: 'app/github-actions' },
+    body: '- <' + call.cfp + '>',
+  }
+  assert.deepEqual(unreported([call.cfp, 'https://new.example'], [first]), [
+    'https://new.example',
+  ])
   assert.equal(findReport([issue], context(call).edition), issue)
   assert.equal(confirmed('', call.cfp, 404), false)
   assert.equal(confirmed('- Missing: <' + call.cfp + '>', call.cfp, 410), true)

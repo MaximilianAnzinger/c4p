@@ -14,6 +14,7 @@ export type Issue = {
   number: number
   title: string
   body: string
+  labels: { name: string }[]
   author: { login: string }
 }
 
@@ -46,7 +47,10 @@ export const links = new Set([
   ...venues.flatMap((v) => v.ratings?.map((r) => r.url) ?? []),
 ])
 
-export function findReport(issues: Issue[], edition: Edition) {
+export function findReport(open: Issue[], edition: Edition) {
+  const issues = open.filter((i) =>
+    i.labels.some((label) => label.name === 'cfp-data'),
+  )
   const venue = venues.find((v) => v.id === edition.venue)!
   const references = [
     site + editionPath(edition),
@@ -78,5 +82,20 @@ export function confirmed(previous: string, url: string, status: number) {
   return (
     [404, 410].includes(status) &&
     previous.split('\n').includes('- Missing: <' + url + '>')
+  )
+}
+
+export type Message = Pick<Issue, 'author' | 'body'>
+export function bot(message: Message) {
+  return [
+    'app/github-actions',
+    'github-actions[bot]',
+    'github-actions',
+  ].includes(message.author.login)
+}
+
+export function unreported(missing: string[], messages: Message[]) {
+  return missing.filter(
+    (url) => !messages.some((m) => bot(m) && m.body.includes('<' + url + '>')),
   )
 }

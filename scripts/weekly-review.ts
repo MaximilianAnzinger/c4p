@@ -2,6 +2,9 @@ import { execFileSync } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { calls, editions, venues, editionPath } from '../src/catalog.ts'
 import {
+  bot,
+  unreported,
+  type Message,
   confirmed,
   findReport,
   links,
@@ -12,14 +15,21 @@ import {
 } from './maintenance.ts'
 
 const gh = (...args: string[]) =>
-  execFileSync('gh', args, { encoding: 'utf8' }).trim()
+  execFileSync('gh', args, {
+    encoding: 'utf8',
+    maxBuffer: 16 * 1024 * 1024,
+  }).trim()
 const issues: Issue[] = JSON.parse(
-  gh('issue', 'list', '--limit', '1000', '--json', 'number,title,body,author'),
+  gh(
+    'issue',
+    'list',
+    '--limit',
+    '1000',
+    '--json',
+    'number,title,body,author,labels',
+  ),
 )
 const title = 'Weekly catalog maintenance'
-const bot = (issue: Issue) =>
-  issue.author.login === 'app/github-actions' ||
-  issue.author.login === 'github-actions[bot]'
 const digest = issues.find((i) => bot(i) && i.title === title)
 const previous = digest?.body ?? ''
 const now = Date.now()
@@ -64,31 +74,39 @@ for (const edition of editions) {
     confirmed(previous, url, failures.get(url) ?? 0),
   )
   if (!missing.length) continue
-  const report = findReport(
-    issues.filter((i) => i.number !== digest?.number),
-    edition,
-  )
+  const report = findReport(issues, edition)
+  const comments: Message[] = report
+    ? JSON.parse(
+        gh(
+          'issue',
+          'view',
+          String(report.number),
+          '--json',
+          'comments',
+          '--jq',
+          '.comments',
+        ),
+      )
+    : []
+  const fresh = unreported(missing, report ? [report, ...comments] : [])
+  if (!fresh.length) continue
   const message =
     'Please check ' +
     link +
     '. These links returned 404 or 410 on two weekly checks. If you know the new official URL, please share it here.\n\n' +
-    missing.map((url) => '- <' + url + '>').join('\n')
-  const marker = '<!-- checked ' + edition.id + ' -->'
-  if (!previous.includes(marker)) {
-    if (report) gh('issue', 'comment', String(report.number), '--body', message)
-    else
-      gh(
-        'issue',
-        'create',
-        '--label',
-        'cfp-data',
-        '--title',
-        'Check links for ' + name,
-        '--body',
-        message,
-      )
-  }
-  lines.push(marker)
+    fresh.map((url) => '- <' + url + '>').join('\n')
+  if (report) gh('issue', 'comment', String(report.number), '--body', message)
+  else
+    gh(
+      'issue',
+      'create',
+      '--label',
+      'cfp-data',
+      '--title',
+      'Check links for ' + name,
+      '--body',
+      message,
+    )
 }
 lines.push(
   '',
