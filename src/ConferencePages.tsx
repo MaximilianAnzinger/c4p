@@ -1,3 +1,4 @@
+import { HostLocation } from './ConferenceMap'
 import { VenueRatings } from './VenueRatings'
 import { useNow } from './Clock'
 import { useState } from 'react'
@@ -172,35 +173,40 @@ export function EditionPage() {
           </a>
         </div>
       </header>
-      <VenueRatings venue={venue} />
-      <div className="section-heading">
-        <h2>Submission tracks</h2>
-      </div>
-      {edition.submissionNote && (
-        <p className="source-note">
-          {edition.submissionNote}{' '}
-          {previous && (
-            <Link to={editionPath(previous)}>
-              Browse {venue.acronym} {previous.year} calls
-            </Link>
+      <div className="detail-grid edition-overview">
+        <div>
+          <VenueRatings venue={venue} />
+          <div className="section-heading">
+            <h2>Submission tracks</h2>
+          </div>
+          {edition.submissionNote && (
+            <p className="source-note">
+              {edition.submissionNote}{' '}
+              {previous && (
+                <Link to={editionPath(previous)}>
+                  Browse {venue.acronym} {previous.year} calls
+                </Link>
+              )}
+            </p>
           )}
-        </p>
-      )}
-      {tracks.length ? (
-        <ul className="catalog-list">
-          {tracks.map((call) => (
-            <li className="catalog-item" key={call.id}>
-              <Link className="catalog-link" to={callPath(call)}>
-                <strong className="catalog-name">{call.title}</strong>
-                <span>{call.type}</span>
-              </Link>
-              <span className="call-status">{callStatus(call, now)}</span>
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p>No manuscript calls listed yet.</p>
-      )}
+          {tracks.length ? (
+            <ul className="catalog-list">
+              {tracks.map((call) => (
+                <li className="catalog-item" key={call.id}>
+                  <Link className="catalog-link" to={callPath(call)}>
+                    <strong className="catalog-name">{call.title}</strong>
+                    <span>{call.type}</span>
+                  </Link>
+                  <span className="call-status">{callStatus(call, now)}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>No manuscript calls listed yet.</p>
+          )}
+        </div>
+        <HostLocation edition={edition} />
+      </div>
     </section>
   )
 }

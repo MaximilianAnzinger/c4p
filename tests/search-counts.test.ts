@@ -102,3 +102,15 @@ test('open now follows portal opening, inclusive cutoff, and rolling eligibility
   assert.deepEqual(run(Date.parse('2027-01-01')).results, [])
   assert.equal(run(Date.parse(end) + 1).counts.status.get('all'), 2)
 })
+
+test('geography restricts counts as well as result rows', () => {
+  const params = new URLSearchParams({ region: 'Northern Europe', view: 'map' })
+  const { results, counts } = searchWithFacets(params, now, [
+    base,
+    { ...base, edition: 'icer-2027' },
+    { ...base, edition: 'icl-2027-online' },
+  ])
+  assert.deepEqual(results, [base])
+  assert.equal(counts.status.get('all'), 1)
+  assert.equal(counts.type.get(base.type), 1)
+})

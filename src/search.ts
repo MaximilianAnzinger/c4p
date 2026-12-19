@@ -2,8 +2,15 @@ import { calls, context } from './catalog.ts'
 import type { Call } from './catalog.ts'
 import { deadlineState, validDate } from './deadlines.ts'
 import { keywordMatcher } from './keywords.ts'
+import { placesFor, type Place } from './locations.ts'
 import { matchesRatings, ratingKey } from './ratings.ts'
 import { topicGroups } from './topics.ts'
+
+export const locationKeys = ['continent', 'region', 'country', 'city'] as const
+
+export function matchesLocation(place: Place, params: URLSearchParams) {
+  return locationKeys.every((key) => !params.get(key) || params.get(key) === place[key])
+}
 
 export function validRange(params: URLSearchParams) {
   const from = params.get('from')
@@ -50,9 +57,12 @@ export function searchWithFacets(
   const ratings = new Set(params.getAll('rating').filter(Boolean))
   const status = searchStatus(params)
 
+  const hasLocation = locationKeys.some((key) => params.get(key))
   const matches = []
   for (const call of records) {
-    const { name, venue } = context(call)
+    const { edition, name, venue } = context(call)
+    if (hasLocation && !placesFor(edition).some((place) => matchesLocation(place, params)))
+      continue
     if (
       query &&
       !matchesKeywords(
