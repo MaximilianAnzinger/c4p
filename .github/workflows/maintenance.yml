@@ -1,0 +1,21 @@
+name: Weekly catalog maintenance
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+permissions:
+  contents: read
+  issues: write
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: node scripts/weekly-review.ts
+        env:
+          GH_TOKEN: ${{ github.token }}
