@@ -1,0 +1,48 @@
+name: Catalog comment
+on:
+  workflow_run:
+    workflows: [Build and publish]
+    types: [completed]
+
+permissions:
+  actions: read
+  pull-requests: write
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion != 'cancelled'
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RUN: ${{ github.event.workflow_run.id }}
+      HEAD: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      # Never check out or execute PR code in the write-enabled job.
+      - run: |
+          set -eu
+          pr=$(gh api --paginate "repos/$GH_REPO/pulls?per_page=100" --jq ".[] | select(.head.sha == \"$HEAD\") | .number" | head -1)
+          [ -n "$pr" ] || exit 0
+          gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts" --jq '.artifacts[] | select(.name == "catalog-review" and .size_in_bytes < 1000000) | .id' | grep -q . || exit 0
+          gh run download "$RUN" -n catalog-review -D report
+          file=report/catalog-review.txt
+          test -f "$file" && test ! -L "$file" || exit 1
+          marker='<!-- c4p-catalog -->'
+          id=$(gh api --paginate "repos/$GH_REPO/issues/$pr/comments" --jq ".[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\"))) | .id")
+          if [ ! -s "$file" ]; then
+            if [ -n "$id" ]; then gh api -X DELETE "repos/$GH_REPO/issues/comments/$id"; fi
+            exit 0
+          fi
+          {
+            echo "$marker"
+            echo "### Conference catalog changes"
+            echo '~~~diff'
+            head -c 58000 "$file" | tr -d '\140~'
+            echo
+            echo '~~~'
+          } > body.md
+          if [ -n "$id" ]; then
+            gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@body.md
+          else
+            gh pr comment "$pr" -F body.md
+          fi
