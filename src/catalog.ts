@@ -1,5 +1,5 @@
 import { directory } from './data/directory.ts'
-import { placesFor } from './locations.ts'
+import { placesFor, type PlaceId } from './locations.ts'
 import { ratingSystemId } from './ratings.ts'
 import { deadlineInstant, deadlineState, validDate } from './deadlines.ts'
 export { displayDate, validDate } from './deadlines.ts'
@@ -21,6 +21,7 @@ export type Edition = {
   venue: string
   year: number
   location: string
+  placeIds: PlaceId[]
   eventDates: string
   format: string
   url: string

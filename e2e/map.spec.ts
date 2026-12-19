@@ -66,3 +66,16 @@ test('a clustered marker exposes individual cities within reach', async ({ page 
   await page.getByRole('button', { name: 'Clear all' }).click()
   await expect(page).toHaveURL((url) => url.search === '?view=map')
 })
+
+test('selecting a highlighted country filters the map and list together', async ({ page }) => {
+  await page.goto('search/?view=map')
+  const map = page.getByRole('region', { name: 'Conference map' })
+  const results = page.getByRole('table', { name: 'Compare submission calls' })
+  await expect(results.getByText('Dublin, Ireland').first()).toBeVisible()
+  await map.locator('path.host-country').filter({ hasText: /^Australia$/ }).click()
+  await expect(page).toHaveURL(url => url.searchParams.get('country') === 'Australia')
+  await expect(page.getByRole('combobox', { name: 'Country' })).toHaveValue('Australia')
+  await expect(results.getByText('Dublin, Ireland')).toHaveCount(0)
+  await expect(results.getByText('Adelaide, Australia').first()).toBeVisible()
+  await expect(map.locator('.host-country')).toHaveCount(1)
+})

@@ -11,29 +11,39 @@ test('every host country has a matching map outline', () => {
   }
 })
 
-function places(location: string) {
-  return placesFor({ ...editions[0], location })
+function places(id: string) {
+  return placesFor(editions.find((e) => e.id === id)!)
 }
 
 test('map locations preserve multiple hosts and normalize aliases', () => {
   assert.deepEqual(
-    places('Kyoto, Japan and Hengqin, China').map((p) => p.country),
+    places('ijcai-2027').map((p) => p.country),
     ['Japan', 'China'],
   )
-  assert.deepEqual(places('Montréal, Canada'), places('Montreal, Canada'))
-  assert.equal(places('Philadelphia, USA')[0].country, 'United States')
-  assert.equal(places('Online and Daegu, South Korea')[0].city, 'Daegu')
+  assert.deepEqual(places('aaai-2027'), places('fse-2026'))
+  assert.equal(places('cscw-2027')[0].country, 'United States')
+  assert.equal(places('ilrn-2027')[0].city, 'Daegu')
 })
 
 test('incomplete announcements and online events have no invented pins', () => {
-  assert.deepEqual(places('Europe (city to be announced)'), [{ continent: 'Europe' }])
-  assert.equal(places('California, United States')[0].lat, undefined)
-  assert.deepEqual(places('Host to be announced'), [])
-  assert.deepEqual(places('Online'), [])
+  assert.deepEqual(places('neurips-2027'), [{ continent: 'Europe' }])
+  assert.equal(places('iclr-2027')[0].lat, undefined)
+  assert.deepEqual(places('lrec-2028'), [])
+  assert.deepEqual(places('icl-2027-online'), [])
 })
 
-test('the build rejects unregistered location labels', () => {
+test('changing organizer wording does not change a host', () => {
+  const dublin = editions.find((e) => e.id === 'icse-2027')!
+  assert.deepEqual(
+    placesFor({ ...dublin, location: 'Dublin, IE' }),
+    placesFor(dublin),
+  )
+  assert.deepEqual(dublin.placeIds, ['dublin'])
+})
+
+test('the build rejects unregistered place IDs', () => {
   const data = structuredClone(directory)
-  data.editions[0].location = 'Unregistered city'
+  // @ts-expect-error Exercise validation of invalid data at runtime.
+  data.editions[0].placeIds = ['unregistered']
   assert.throws(() => validateCatalog(data), /Unregistered location/)
 })

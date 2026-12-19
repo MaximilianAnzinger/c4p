@@ -72,6 +72,7 @@ export const sigcse: Directory = {
       venue: 'sigcse-ts',
       year: 2027,
       location: 'Sacramento, California, United States',
+      placeIds: ['sacramento'],
       eventDates: '17–20 February 2027',
       format: 'In person',
       url: conference,

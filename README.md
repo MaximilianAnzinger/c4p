@@ -8,6 +8,13 @@ Choose **Map** in Search or use the continent, region, country and city filters 
 
 The map uses approximate city centers and locally served [Natural Earth country outlines](https://www.naturalearthdata.com/downloads/50m-cultural-vectors/50m-admin-0-countries-2/). The [SVG path data](src/assets/countries.json) uses simplified outer boundaries in tenths of a degree, with longitude as x and negative latitude as y.
 
+To regenerate the outlines from the pinned source with Python 3, run
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/nvkelso/natural-earth-vector/9380cca83db5f9aef52d5e762765100745f84b27/geojson/ne_50m_admin_0_countries.geojson -o /tmp/c4p-countries.geojson
+python3 scripts/map-outlines.py < /tmp/c4p-countries.geojson > /tmp/c4p-countries.json && mv /tmp/c4p-countries.json src/assets/countries.json
+```
+
 ## Contributing
 
 Use **Suggest a call** on the site to send a conference name and its official CFP. Use **Report a correction** on any call page to identify a change. Maintainers can find submitted leads in the [CFP data queue](https://github.com/MaximilianAnzinger/c4p/issues?q=is%3Aissue%20is%3Aopen%20label%3Acfp-data). See the [curation workflow](CONTRIBUTING.md) to verify and publish an update.

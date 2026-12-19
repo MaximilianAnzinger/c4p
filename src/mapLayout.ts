@@ -7,6 +7,28 @@ export type Host = Place & {
   lon: number
 }
 
+type Marker = { x: number; y: number; hosts: Host[] }
+
+// Keep neighboring continents separately selectable even on narrow screens.
+function separate(markers: Marker[], width: number, height: number) {
+  const placed: Marker[] = []
+  for (const marker of markers) {
+    search: for (let radius = 0; radius <= 72; radius += 3) {
+      for (let i = 0; i < 16; i++) {
+        const angle = (i * Math.PI) / 8
+        const x = marker.x + radius * Math.cos(angle)
+        const y = marker.y + radius * Math.sin(angle)
+        if (x < 17 || x > width - 17 || y < 17 || y > height - 17) continue
+        if (placed.some((p) => Math.hypot(p.x - x, p.y - y) < 35)) continue
+        marker.x = x
+        marker.y = y
+        break search
+      }
+    }
+    placed.push(marker)
+  }
+}
+
 export function mapLayout(hosts: Host[], width: number, height: number) {
   const longitudes = hosts.map((p) => p.lon)
   const latitudes = hosts.map((p) => p.lat)
@@ -27,14 +49,41 @@ export function mapLayout(hosts: Host[], width: number, height: number) {
       )
   const left = width / 2 - lon * scale * aspect
   const top = height / 2 + lat * scale
-  const markers: { x: number; y: number; hosts: Host[] }[] = []
-  for (const host of hosts) {
-    const x = left + host.lon * scale * aspect
-    const y = top - host.lat * scale
-    const near = markers.find((m) => Math.hypot(m.x - x, m.y - y) < 38)
-    if (near) near.hosts.push(host)
-    else markers.push({ x, y, hosts: [host] })
+  const markers: Marker[] = []
+  const ordered = hosts.toSorted(
+    (a, b) => a.lon - b.lon || a.lat - b.lat || a.id.localeCompare(b.id, 'en'),
+  )
+  // Give each city one vote in the center, regardless of its edition count.
+  const cities = new Map<string, Host[]>()
+  for (const host of ordered) {
+    const key = host.country + '/' + host.city
+    const city = cities.get(key)
+    if (city) city.push(host)
+    else cities.set(key, [host])
   }
+  for (const members of cities.values()) {
+    const host = members[0]
+    let x = left + host.lon * scale * aspect
+    let y = top - host.lat * scale
+    let weight = 1
+    // A shifted center can collide with another cluster. Merge until clear.
+    for (;;) {
+      const index = markers.findIndex(
+        (m) =>
+          m.hosts[0].continent === host.continent &&
+          Math.hypot(m.x - x, m.y - y) < 38,
+      )
+      if (index < 0) break
+      const [near] = markers.splice(index, 1)
+      const n = new Set(near.hosts.map((h) => h.city)).size
+      weight += n
+      x += ((near.x - x) * n) / weight
+      y += ((near.y - y) * n) / weight
+      members.push(...near.hosts)
+    }
+    markers.push({ x, y, hosts: members })
+  }
+  if (width && height) separate(markers, width, height)
   // The country geometry is stored in tenths of a degree, north up.
   return {
     markers,

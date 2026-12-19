@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Check, Link2, List, Map as MapIcon, Search, SlidersHorizontal } from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { ComparisonRows } from './ComparisonRows'
-import { context, editions, venues } from './catalog'
+import { editions, venues } from './catalog'
 import { ConferenceMap } from './ConferenceMap'
 import { placesFor } from './locations'
 import { FilterChoice, SearchFacets } from './SearchFacets'
@@ -53,6 +53,7 @@ export function SearchPage() {
   const { results, counts } = searchWithFacets(params, useNow())
   const status = searchStatus(params)
   const mapView = params.get('view') === 'map'
+  const mappedIds = mapView ? new Set(results.map(call => call.edition)) : null
   const hasFilters = [...params.keys()].some((key) => key !== 'view')
   const hasLocation = locationKeys.some((key) => params.get(key))
   const selectedRatings = new Set(params.getAll('rating').filter(Boolean))
@@ -173,9 +174,9 @@ export function SearchPage() {
           </button>
         )}
       </div>
-      {mapView && results.length > 0 && (
+      {mappedIds && mappedIds.size > 0 && (
         <ConferenceMap
-          editions={[...new Set(results.map((call) => context(call).edition))]}
+          editions={editions.filter(edition => mappedIds.has(edition.id))}
           onSelect={selectLocation}
         />
       )}
