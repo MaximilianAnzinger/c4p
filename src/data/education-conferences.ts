@@ -276,7 +276,15 @@ export const educationConferences: Directory = {
       'In person',
       las,
     ),
-    edition('lak', 2027, 'Recife, Brazil', ['recife'], '8–12 March 2027', 'In person', lak),
+    edition(
+      'lak',
+      2027,
+      'Recife, Brazil',
+      ['recife'],
+      '8–12 March 2027',
+      'In person',
+      lak,
+    ),
     edition(
       'umap',
       2027,
@@ -325,7 +333,15 @@ export const educationConferences: Directory = {
       'In person',
       ectel26,
     ),
-    edition('its', 2027, 'Rome, Italy', ['rome'], '14–18 June 2027', 'Hybrid', its),
+    edition(
+      'its',
+      2027,
+      'Rome, Italy',
+      ['rome'],
+      '14–18 June 2027',
+      'Hybrid',
+      its,
+    ),
     {
       ...edition(
         'fie',

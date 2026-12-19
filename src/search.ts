@@ -9,7 +9,9 @@ import { topicGroups } from './topics.ts'
 export const locationKeys = ['continent', 'region', 'country', 'city'] as const
 
 export function matchesLocation(place: Place, params: URLSearchParams) {
-  return locationKeys.every((key) => !params.get(key) || params.get(key) === place[key])
+  return locationKeys.every(
+    (key) => !params.get(key) || params.get(key) === place[key],
+  )
 }
 
 export function validRange(params: URLSearchParams) {
@@ -61,7 +63,10 @@ export function searchWithFacets(
   const matches = []
   for (const call of records) {
     const { edition, name, venue } = context(call)
-    if (hasLocation && !placesFor(edition).some((place) => matchesLocation(place, params)))
+    if (
+      hasLocation &&
+      !placesFor(edition).some((place) => matchesLocation(place, params))
+    )
       continue
     if (
       query &&
