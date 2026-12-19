@@ -22,7 +22,12 @@ test('each option counts distinct calls under all the other active filters', () 
     { ...base, id: 'other-rating', edition: 'icer-2027' },
     { ...base, id: 'later', awaitingOpening: true },
     { ...base, id: 'unannounced', milestones: [] },
-    { ...base, id: 'closed', milestones: [], rollingPresentationThrough: '2026-12-01' },
+    {
+      ...base,
+      id: 'closed',
+      milestones: [],
+      rollingPresentationThrough: '2026-12-01',
+    },
     { ...base, id: 'other-keyword', title: 'Other' },
   ]
   const params = new URLSearchParams({
@@ -40,18 +45,36 @@ test('each option counts distinct calls under all the other active filters', () 
   assert.equal(counts.area.get('hci'), 1)
   assert.equal(counts.area.get('society'), 1)
   assert.equal(counts.area.get('software-engineering'), 1)
-  assert.deepEqual(counts.type, new Map([['Tool paper', 1], ['Experience report', 1]]))
+  assert.deepEqual(
+    counts.type,
+    new Map([
+      ['Tool paper', 1],
+      ['Experience report', 1],
+    ]),
+  )
   assert.equal(counts.rating.get('ICORE:B'), 1)
   assert.equal(counts.rating.get('ICORE:A'), 1)
-  assert.deepEqual(counts.status, new Map([['all', 4], ['active', 3], ['open', 1]]))
+  assert.deepEqual(
+    counts.status,
+    new Map([
+      ['all', 4],
+      ['active', 3],
+      ['open', 1],
+    ]),
+  )
 
   params.set('from', '2027-01-10')
   params.set('to', '2027-01-10')
-  assert.equal(searchWithFacets(params, now, records).counts.status.get('all'), 1)
+  assert.equal(
+    searchWithFacets(params, now, records).counts.status.get('all'),
+    1,
+  )
   params.set('from', '2027-01-11')
   const invalid = searchWithFacets(params, now, records)
   assert.deepEqual(invalid.results, [])
-  assert.ok(Object.values(invalid.counts).every((options) => options.size === 0))
+  assert.ok(
+    Object.values(invalid.counts).every((options) => options.size === 0),
+  )
 })
 
 test('open now follows portal opening, inclusive cutoff, and rolling eligibility', () => {
@@ -64,7 +87,12 @@ test('open now follows portal opening, inclusive cutoff, and rolling eligibility
       { label: 'Paper', date: end, kind: 'required' },
     ],
   }
-  const rolling = { ...base, id: 'rolling', milestones: [], rollingPresentationThrough: '2026-12-20' }
+  const rolling = {
+    ...base,
+    id: 'rolling',
+    milestones: [],
+    rollingPresentationThrough: '2026-12-20',
+  }
   const params = new URLSearchParams('open=1&closed=1')
   const run = (time: number) => searchWithFacets(params, time, [round, rolling])
   assert.deepEqual(run(Date.parse(start) - 1).results, [rolling])

@@ -17,7 +17,10 @@ test('abbreviations and spelled-out research terms work in both directions', () 
 
 test('expands whole terms and keeps ordinary prefix and accent matching', () => {
   assert.equal(keywordMatcher('machine learning')('HTML or MLOps'), false)
-  assert.equal(keywordMatcher('ML')('Machine translation for language learning'), false)
+  assert.equal(
+    keywordMatcher('ML')('Machine translation for language learning'),
+    false,
+  )
   assert.equal(keywordMatcher('HCI')('inhuman computer interaction'), false)
   assert.equal(keywordMatcher('NLP')('natural language processingtime'), false)
   assert.ok(keywordMatcher('iticse café c++')('C++ at the ITiCSE Cafeteria'))
@@ -26,7 +29,12 @@ test('expands whole terms and keeps ordinary prefix and accent matching', () => 
 })
 
 test('alias phrases stay within a field, while additional keywords can match elsewhere', () => {
-  assert.equal(keywordMatcher('ML')('Teaching machine', 'Learning resource'), false)
+  assert.equal(
+    keywordMatcher('ML')('Teaching machine', 'Learning resource'),
+    false,
+  )
   assert.ok(keywordMatcher('ML teaching')('Teaching tools', 'Machine learning'))
-  assert.ok(keywordMatcher('machine resource')('Teaching machine', 'Learning resource'))
+  assert.ok(
+    keywordMatcher('machine resource')('Teaching machine', 'Learning resource'),
+  )
 })

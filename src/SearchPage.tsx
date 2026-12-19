@@ -118,7 +118,8 @@ export function SearchPage() {
             )}
           </div>
           <p className="filter-count-hint">
-            Counts show how many calls match each option with your other filters applied.
+            Counts show how many calls match each option with your other filters
+            applied.
           </p>
           <fieldset className="status-filters">
             <legend>Submission status</legend>
@@ -172,7 +173,9 @@ export function SearchPage() {
                         aria-label={system + ' · ' + value}
                         count={counts.rating.get(key)}
                         checked={selectedRatings.has(key)}
-                        onChange={(e) => toggle('rating', key, e.target.checked)}
+                        onChange={(e) =>
+                          toggle('rating', key, e.target.checked)
+                        }
                       />
                     )
                   })}

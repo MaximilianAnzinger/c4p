@@ -57,7 +57,8 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
   )
   const rows = page.getByRole('article')
   await expect(
-    page.getByRole('group', { name: '30 Jan 2027' })
+    page
+      .getByRole('group', { name: '30 Jan 2027' })
       .locator('a[href$="/las-2027-research-papers/"]'),
   ).toBeVisible()
   const abstractDeadline = page.getByRole('group', { name: '8 Feb 2027' })
@@ -88,7 +89,10 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
 
   await page.getByRole('link', { name: 'Search calls' }).click()
   await page.getByRole('searchbox').fill('ICER')
-  await page.locator('summary').filter({ hasText: 'Contribution types' }).click()
+  await page
+    .locator('summary')
+    .filter({ hasText: 'Contribution types' })
+    .click()
   await page.getByRole('checkbox', { name: 'Workshop paper' }).check()
   await page.getByLabel('ICORE · A', { exact: true }).check()
   await page.getByLabel('Include closed calls').check()
@@ -105,11 +109,9 @@ test('shortlist a workshop by fit and host rating, share it and follow both repo
   const workshop = row.getByRole('link', { name: workshopTitle, exact: true })
   await expect(workshop).toBeVisible()
   await expectWorkshopHostRating(row)
-  await page
-    .context()
-    .grantPermissions(['clipboard-read', 'clipboard-write'], {
-      origin: new URL(page.url()).origin,
-    })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], {
+    origin: new URL(page.url()).origin,
+  })
   await page.getByRole('button', { name: 'Copy search link' }).click()
   await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
   const shared = await page.evaluate(() => navigator.clipboard.readText())

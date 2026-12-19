@@ -77,11 +77,14 @@ test('filter counts follow the keyword, status and other selected options', asyn
   await expect(matching).toHaveText('2 matching calls')
   await expect(upcoming).toHaveAccessibleDescription('1 matching call')
   await expect(open).toHaveAccessibleDescription('0 matching calls')
-  await expect(page.getByLabel('ICORE · A', { exact: true })).toHaveAccessibleDescription(
-    '2 matching calls',
-  )
+  await expect(
+    page.getByLabel('ICORE · A', { exact: true }),
+  ).toHaveAccessibleDescription('2 matching calls')
 
-  await page.locator('summary').filter({ hasText: 'Contribution types' }).click()
+  await page
+    .locator('summary')
+    .filter({ hasText: 'Contribution types' })
+    .click()
   const research = page.getByRole('checkbox', {
     name: 'Research paper',
     exact: true,
@@ -112,25 +115,38 @@ test('filter counts follow the keyword, status and other selected options', asyn
   await expect(page).toHaveURL((url) => !url.search)
 })
 
-test('a topic area reflects its children and clears them in one click', async ({ page }) => {
-  const params = new URLSearchParams({ q: 'industry', topic: 'Software testing' })
+test('a topic area reflects its children and clears them in one click', async ({
+  page,
+}) => {
+  const params = new URLSearchParams({
+    q: 'industry',
+    topic: 'Software testing',
+  })
   for (const topic of ['Industry', 'Industry practice', 'Technology transfer'])
     params.append('topic', topic)
   await page.goto('search/?' + params)
   await page.locator('summary').filter({ hasText: 'Research topics' }).click()
-  const area = page.getByRole('checkbox', { name: 'Industry and technology transfer', exact: true })
+  const area = page.getByRole('checkbox', {
+    name: 'Industry and technology transfer',
+    exact: true,
+  })
   await expect(area).toBeChecked()
   await area.uncheck()
   await expect(area).not.toBeChecked()
-  await expect(page).toHaveURL((url) =>
-    url.searchParams.get('q') === 'industry' &&
-    url.searchParams.getAll('topic').join() === 'Software testing',
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.get('q') === 'industry' &&
+      url.searchParams.getAll('topic').join() === 'Software testing',
   )
-  await page.getByRole('checkbox', { name: 'Industry practice', exact: true }).check()
+  await page
+    .getByRole('checkbox', { name: 'Industry practice', exact: true })
+    .check()
   await expect(area).toBeChecked({ indeterminate: true })
   await area.check()
-  await expect(page).toHaveURL((url) =>
-    url.searchParams.has('area', 'industry') && !url.searchParams.has('topic', 'Industry practice'),
+  await expect(page).toHaveURL(
+    (url) =>
+      url.searchParams.has('area', 'industry') &&
+      !url.searchParams.has('topic', 'Industry practice'),
   )
   await area.uncheck()
   await expect(area).not.toBeChecked()
@@ -142,7 +158,10 @@ test('combine a broad area and a specific topic with multiple contribution types
   await page.setViewportSize({ width: 320, height: 750 })
   await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
   await page.goto('search/?closed=1')
-  await page.locator('summary').filter({ hasText: 'Contribution types' }).click()
+  await page
+    .locator('summary')
+    .filter({ hasText: 'Contribution types' })
+    .click()
   await page.getByRole('checkbox', { name: 'Tool paper', exact: true }).check()
   const experience = page.getByRole('link', {
     name: 'ITiCSE 2027 Experience Reports and Tools',
@@ -161,16 +180,24 @@ test('combine a broad area and a specific topic with multiple contribution types
   await page.getByLabel('Education and learning', { exact: true }).check()
   await expect(educationTool).toBeVisible()
   await expect(reliabilityTool).toHaveCount(0)
-  await page.getByRole('button', { name: 'Browse Education and learning topics' }).click()
+  await page
+    .getByRole('button', { name: 'Browse Education and learning topics' })
+    .click()
   const classroom = page.getByLabel('Classroom practice', { exact: true })
   await expect(classroom).toBeChecked()
   await expect(classroom).toBeDisabled()
-  await page.getByRole('button', { name: 'Browse Education and learning topics' }).click()
-  await page.getByRole('button', {
-    name: 'Browse Software engineering and programming topics',
-  }).click()
+  await page
+    .getByRole('button', { name: 'Browse Education and learning topics' })
+    .click()
+  await page
+    .getByRole('button', {
+      name: 'Browse Software engineering and programming topics',
+    })
+    .click()
   const reliability = page.getByLabel('Software reliability', { exact: true })
-  await expect(reliability).toHaveAccessibleDescription(/^[1-9]\d* matching calls?$/)
+  await expect(reliability).toHaveAccessibleDescription(
+    /^[1-9]\d* matching calls?$/,
+  )
   await reliability.check()
   await expect(reliabilityTool).toBeVisible()
   await expect(educationTool).toBeVisible()

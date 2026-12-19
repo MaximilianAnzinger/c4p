@@ -891,26 +891,42 @@ export const educationConferences: Directory = {
       milestones: [
         due('Full manuscript', '2027-01-15T23:59:00-08:00', 'Pacific Time'),
         info('Decision', '2027-04-12'),
-        info('Final manuscript and author registration', '2027-05-10T23:59:00-07:00'),
+        info(
+          'Final manuscript and author registration',
+          '2027-05-10T23:59:00-07:00',
+        ),
       ],
     },
     iccePapers(
       'c1',
       'C1 · AI in Education, Intelligent Tutoring Systems and Adaptive Learning',
       'Investigate how intelligent, interactive or adaptive environments support learning. The track welcomes work on tutoring, learner modeling, generative AI and the evaluation of educational agents.',
-      ['AI in education', 'Adaptive learning', 'Intelligent tutoring systems', 'User modeling'],
+      [
+        'AI in education',
+        'Adaptive learning',
+        'Intelligent tutoring systems',
+        'User modeling',
+      ],
     ),
     iccePapers(
       'c2',
       'C2 · Computer-Supported Collaborative Learning and Learning Sciences',
       'Study how people learn together with technology, including the design and evaluation of collaborative learning environments.',
-      ['Computer-supported collaborative learning', 'Learning sciences', 'Collaborative learning'],
+      [
+        'Computer-supported collaborative learning',
+        'Learning sciences',
+        'Collaborative learning',
+      ],
     ),
     iccePapers(
       'c3',
       'C3 · Advanced Learning Technologies, Learning Analytics, Platforms and Infrastructure',
       'Investigate learning platforms and infrastructure or analyze learning data to understand and support teaching and learning.',
-      ['Learning analytics', 'Learning technologies', 'Learning infrastructure'],
+      [
+        'Learning analytics',
+        'Learning technologies',
+        'Learning infrastructure',
+      ],
     ),
     iccePapers(
       'c4',
@@ -944,15 +960,24 @@ export const educationConferences: Directory = {
       title: 'Academic stream full papers',
       summary:
         'Report original research on immersive learning, such as AI-supported XR, simulations, or virtual learning environments. Register the title and abstract before uploading the paper.',
-      topics: ['Educational technology', 'AI in education', 'Experiential learning', 'Learning design'],
+      topics: [
+        'Educational technology',
+        'AI in education',
+        'Experiential learning',
+        'Learning design',
+      ],
       length: '12–15 pages including references.',
       format: 'Anonymous manuscript in the Springer LNCS template.',
-      review: 'Double-anonymous review. The Springer proceedings require at least three reviews per paper.',
+      review:
+        'Double-anonymous review. The Springer proceedings require at least three reviews per paper.',
       cfp: ilrnGuides + 'academic-stream-submissions',
       dateSource: ilrn + 'call-for-proposals/',
       submit: ilrnSubmit,
       milestones: [
-        { ...due('Required title and abstract', '2026-10-11'), previousDate: '2026-10-04' },
+        {
+          ...due('Required title and abstract', '2026-10-11'),
+          previousDate: '2026-10-04',
+        },
         { ...due('Full manuscript', '2026-10-25'), previousDate: '2026-10-18' },
         info('Decision', '2026-12-18'),
         info('Final manuscript', '2027-02-01'),
@@ -963,12 +988,19 @@ export const educationConferences: Directory = {
       checked,
       id: 'ilrn-2027-ilead',
       edition: 'ilrn-2027',
-      title: 'iLEAD practice, design and research-to-practice extended abstracts',
+      title:
+        'iLEAD practice, design and research-to-practice extended abstracts',
       type: 'Extended abstract',
       summary:
         'Describe an immersive learning implementation, share design lessons, or translate research findings into guidance for practitioners. Choose the corresponding iLEAD submission type in EasyChair.',
-      topics: ['Educational technology', 'Experiential learning', 'Learning design', 'Teaching practice'],
-      length: 'Usually 2–5 pages including references. Up to 6 pages with figures or tables.',
+      topics: [
+        'Educational technology',
+        'Experiential learning',
+        'Learning design',
+        'Teaching practice',
+      ],
+      length:
+        'Usually 2–5 pages including references. Up to 6 pages with figures or tables.',
       format: 'Anonymous abstract in the iLRN proceedings template.',
       review: 'Double-anonymous review by two or three independent reviewers.',
       cfp: ilrnGuides + 'ilead-stream-submissions',

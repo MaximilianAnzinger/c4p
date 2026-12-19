@@ -55,7 +55,14 @@ export function searchWithFacets(
     const { name, venue } = context(call)
     if (
       query &&
-      !matchesKeywords(name, venue.name, call.title, call.type, ...call.topics, call.summary)
+      !matchesKeywords(
+        name,
+        venue.name,
+        call.title,
+        call.type,
+        ...call.topics,
+        call.summary,
+      )
     )
       continue
 
