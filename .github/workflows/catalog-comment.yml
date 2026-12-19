@@ -16,12 +16,17 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
       RUN: ${{ github.event.workflow_run.id }}
-      HEAD: ${{ github.event.workflow_run.head_sha }}
     steps:
       # Never check out or execute PR code in the write-enabled job.
       - run: |
           set -eu
-          pr=$(gh api --paginate "repos/$GH_REPO/pulls?per_page=100" --jq ".[] | select(.head.sha == \"$HEAD\") | .number" | head -1)
+          pr=$(gh api --paginate "repos/$GH_REPO/pulls?per_page=100" |
+            jq -sr --slurpfile event "$GITHUB_EVENT_PATH" '
+              $event[0].workflow_run as $run |
+              [.[][] | select(.head.sha == $run.head_sha and
+                .head.ref == $run.head_branch and .head.repo.id == $run.head_repository.id and
+                (.number == ($run.pull_requests[0].number // .number))) | .number]
+              | if length == 1 then .[0] else empty end')
           [ -n "$pr" ] || exit 0
           gh api "repos/$GH_REPO/actions/runs/$RUN/artifacts" --jq '.artifacts[] | select(.name == "catalog-review" and .size_in_bytes < 1000000) | .id' | grep -q . || exit 0
           gh run download "$RUN" -n catalog-review -D report
@@ -36,10 +41,10 @@ jobs:
           {
             echo "$marker"
             echo "### Conference catalog changes"
-            echo '~~~diff'
-            head -c 58000 "$file" | tr -d '\140~'
+            echo '```diff'
+            head -c 58000 "$file" | tr -d '\140'
             echo
-            echo '~~~'
+            echo '```'
           } > body.md
           if [ -n "$id" ]; then
             gh api -X PATCH "repos/$GH_REPO/issues/comments/$id" -F body=@body.md
