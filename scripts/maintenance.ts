@@ -81,7 +81,9 @@ export function findReport(open: Issue[], edition: Edition) {
 export function confirmed(previous: string, url: string, status: number) {
   return (
     [404, 410].includes(status) &&
-    previous.split('\n').includes('- Missing: <' + url + '>')
+    ['Missing', 'Reported'].some((state) =>
+      previous.split('\n').includes('- ' + state + ': <' + url + '>'),
+    )
   )
 }
 

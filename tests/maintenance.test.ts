@@ -31,6 +31,7 @@ test('reuse the reporter thread and only escalate consecutive missing responses'
   ])
   assert.equal(findReport([issue], context(call).edition), issue)
   assert.equal(confirmed('', call.cfp, 404), false)
+  assert.equal(confirmed('- Reported: <' + call.cfp + '>', call.cfp, 404), true)
   assert.equal(confirmed('- Missing: <' + call.cfp + '>', call.cfp, 410), true)
   assert.equal(confirmed('- Missing: <' + call.cfp + '>', call.cfp, 403), false)
 })

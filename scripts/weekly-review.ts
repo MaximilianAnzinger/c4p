@@ -39,6 +39,7 @@ const lines = [
   '## Freshness',
 ]
 const failures = new Map<string, number>()
+const reported = new Set<string>()
 const queue = [...links]
 async function checkLinks() {
   while (queue.length) {
@@ -75,6 +76,12 @@ for (const edition of editions) {
   )
   if (!missing.length) continue
   const report = findReport(issues, edition)
+  for (const url of missing) reported.add(url)
+  // Respect closed threads until the URL recovers and fails again.
+  const pending = missing.filter(
+    (url) => !previous.includes('- Reported: <' + url + '>'),
+  )
+  if (!pending.length) continue
   const comments: Message[] = report
     ? JSON.parse(
         gh(
@@ -88,7 +95,7 @@ for (const edition of editions) {
         ),
       )
     : []
-  const fresh = unreported(missing, report ? [report, ...comments] : [])
+  const fresh = unreported(pending, report ? [report, ...comments] : [])
   if (!fresh.length) continue
   const message =
     'Please check ' +
@@ -116,7 +123,11 @@ lines.push(
 for (const [url, status] of [...failures].sort()) {
   lines.push(
     '- ' +
-      ([404, 410].includes(status) ? 'Missing' : status || 'Unreachable') +
+      (reported.has(url)
+        ? 'Reported'
+        : [404, 410].includes(status)
+          ? 'Missing'
+          : status || 'Unreachable') +
       ': <' +
       url +
       '>',
