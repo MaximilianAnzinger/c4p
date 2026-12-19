@@ -7,7 +7,13 @@ const baseURL = published
 
 export default defineConfig({
   testDir: './e2e',
-  use: { baseURL, browserName: 'chromium' },
+  reporter: process.env.CI ? [['line'], ['html', { open: 'never' }]] : 'list',
+  use: {
+    baseURL,
+    browserName: 'chromium',
+    screenshot: 'only-on-failure',
+    trace: 'retain-on-failure',
+  },
   webServer: published
     ? undefined
     : {
