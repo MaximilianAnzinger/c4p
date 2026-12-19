@@ -14,7 +14,7 @@ for (const path of [
   test('accessibility of ' + path, async ({ page }) => {
     await page.clock.setFixedTime(new Date('2026-12-10T12:00:00Z'))
     if (path === './') await page.setViewportSize({ width: 375, height: 812 })
-    await page.goto(path)
+    expect((await page.goto(path))?.ok()).toBe(true)
     if (path.includes('ICSE')) {
       await page.setViewportSize({ width: 375, height: 812 })
       await page
