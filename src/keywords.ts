@@ -21,7 +21,11 @@ export function keywordMatcher(query: string) {
     const terms = normalized.flatMap((field) => field.split(' '))
     for (const [short, phrase] of abbreviations) {
       if (terms.includes(short)) terms.push(...phrase.split(' '))
-      else if (normalized.some((field) => (' ' + field + ' ').includes(' ' + phrase + ' ')))
+      else if (
+        normalized.some((field) =>
+          (' ' + field + ' ').includes(' ' + phrase + ' '),
+        )
+      )
         terms.push(short)
     }
     return tokens.every((token) => terms.some((term) => term.startsWith(token)))

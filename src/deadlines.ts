@@ -174,7 +174,8 @@ export function deadlineState(
   states.sort((a, b) => (a.instant ?? Infinity) - (b.instant ?? Infinity))
   if (prefer === 'cutoff') {
     const next = states.find(
-      (state) => state.status !== 'Closed' && state.milestone?.kind === 'required',
+      (state) =>
+        state.status !== 'Closed' && state.milestone?.kind === 'required',
     )
     if (next) return next
   }

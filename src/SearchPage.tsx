@@ -1,5 +1,12 @@
 import { useState } from 'react'
-import { Check, Link2, List, Map as MapIcon, Search, SlidersHorizontal } from 'lucide-react'
+import {
+  Check,
+  Link2,
+  List,
+  Map as MapIcon,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react'
 import { useSearchParams } from 'react-router-dom'
 import { ComparisonRows } from './ComparisonRows'
 import { editions, venues } from './catalog'
@@ -8,7 +15,12 @@ import { placesFor } from './locations'
 import { FilterChoice, SearchFacets } from './SearchFacets'
 import { ratingKey, ratingOptions } from './ratings'
 import { useNow } from './Clock'
-import { locationKeys, searchStatus, searchWithFacets, validRange } from './search'
+import {
+  locationKeys,
+  searchStatus,
+  searchWithFacets,
+  validRange,
+} from './search'
 import { topicGroups } from './topics'
 import './search.css'
 
@@ -26,7 +38,10 @@ function locationOptions(params: URLSearchParams, index: number) {
   const options = new Set<string>()
   for (const place of places) {
     const value = place[key]
-    if (value && parents.every((k) => !params.get(k) || place[k] === params.get(k)))
+    if (
+      value &&
+      parents.every((k) => !params.get(k) || place[k] === params.get(k))
+    )
       options.add(value)
   }
   return [...options].sort((a, b) => a.localeCompare(b, 'en'))
@@ -53,7 +68,9 @@ export function SearchPage() {
   const { results, counts } = searchWithFacets(params, useNow())
   const status = searchStatus(params)
   const mapView = params.get('view') === 'map'
-  const mappedIds = mapView ? new Set(results.map(call => call.edition)) : null
+  const mappedIds = mapView
+    ? new Set(results.map((call) => call.edition))
+    : null
   const hasFilters = [...params.keys()].some((key) => key !== 'view')
   const hasLocation = locationKeys.some((key) => params.get(key))
   const selectedRatings = new Set(params.getAll('rating').filter(Boolean))
@@ -78,9 +95,10 @@ export function SearchPage() {
     else next.delete(key)
     apply(next)
   }
-  function selectLocation(key: typeof locationKeys[number], value: string) {
+  function selectLocation(key: (typeof locationKeys)[number], value: string) {
     const next = new URLSearchParams(params)
-    for (const field of locationKeys.slice(locationKeys.indexOf(key))) next.delete(field)
+    for (const field of locationKeys.slice(locationKeys.indexOf(key)))
+      next.delete(field)
     if (value) next.set(key, value)
     apply(next)
   }
@@ -143,7 +161,9 @@ export function SearchPage() {
           const options = locationOptions(params, index)
           return (
             <label key={key} className="field">
-              <span className="sr-only">{key[0].toUpperCase() + key.slice(1)}</span>
+              <span className="sr-only">
+                {key[0].toUpperCase() + key.slice(1)}
+              </span>
               <select
                 value={selected}
                 title={selected || locationLabels[key]}
@@ -169,14 +189,17 @@ export function SearchPage() {
           </button>
         </div>
         {hasLocation && (
-          <button className="text-button" onClick={() => selectLocation('continent', '')}>
+          <button
+            className="text-button"
+            onClick={() => selectLocation('continent', '')}
+          >
             Clear location
           </button>
         )}
       </div>
       {mappedIds && mappedIds.size > 0 && (
         <ConferenceMap
-          editions={editions.filter(edition => mappedIds.has(edition.id))}
+          editions={editions.filter((edition) => mappedIds.has(edition.id))}
           onSelect={selectLocation}
         />
       )}
@@ -204,7 +227,8 @@ export function SearchPage() {
             )}
           </div>
           <p className="filter-count-hint">
-            Counts show how many calls match each option with your other filters applied.
+            Counts show how many calls match each option with your other filters
+            applied.
           </p>
           <fieldset className="status-filters">
             <legend>Submission status</legend>
@@ -258,7 +282,9 @@ export function SearchPage() {
                         aria-label={system + ' · ' + value}
                         count={counts.rating.get(key)}
                         checked={selectedRatings.has(key)}
-                        onChange={(e) => toggle('rating', key, e.target.checked)}
+                        onChange={(e) =>
+                          toggle('rating', key, e.target.checked)
+                        }
                       />
                     )
                   })}

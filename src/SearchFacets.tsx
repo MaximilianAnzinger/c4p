@@ -19,11 +19,15 @@ export function FilterChoice({
       <input
         type="checkbox"
         aria-label={label}
-        aria-description={count + (count === 1 ? ' matching call' : ' matching calls')}
+        aria-description={
+          count + (count === 1 ? ' matching call' : ' matching calls')
+        }
         {...input}
       />
       <span>{label}</span>
-      <span className="filter-count" aria-hidden="true">{count}</span>
+      <span className="filter-count" aria-hidden="true">
+        {count}
+      </span>
     </label>
   )
 }
@@ -69,10 +73,11 @@ function TopicBranch({
   counts: FacetCounts
   toggle: Toggle
 }) {
-  const [expanded, setExpanded] = useState(
-    () => group.topics.some((topic) => topics.has(topic)),
+  const [expanded, setExpanded] = useState(() =>
+    group.topics.some((topic) => topics.has(topic)),
   )
-  const includesTopic = (topic: string) => topics.has(topic) || covered.has(topic)
+  const includesTopic = (topic: string) =>
+    topics.has(topic) || covered.has(topic)
   const checked = group.topics.every(includesTopic)
   const partial = !checked && group.topics.some(includesTopic)
   const branchId = 'topics-' + group.id
@@ -83,7 +88,9 @@ function TopicBranch({
           label={group.label}
           count={counts.area.get(group.id)}
           checked={checked}
-          disabled={!selected && group.topics.every((topic) => covered.has(topic))}
+          disabled={
+            !selected && group.topics.every((topic) => covered.has(topic))
+          }
           ref={(input) => {
             if (input) input.indeterminate = partial
           }}
@@ -139,7 +146,11 @@ export function SearchFacets({
     ...topics,
   ]
 
-  function option(key: 'area' | 'topic' | 'type', value: string, available: boolean) {
+  function option(
+    key: 'area' | 'topic' | 'type',
+    value: string,
+    available: boolean,
+  ) {
     return (
       <FilterChoice
         key={key + '-' + value}

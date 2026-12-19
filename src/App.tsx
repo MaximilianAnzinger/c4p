@@ -89,8 +89,7 @@ function Home() {
                 aria-pressed={tab === selected}
                 onClick={() => setSelected(tab)}
               >
-                {tab}{' '}
-                <span>{counts[tab]}</span>
+                {tab} <span>{counts[tab]}</span>
               </button>
             ))}
           </div>

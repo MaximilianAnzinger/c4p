@@ -759,7 +759,8 @@ export const aiConferences: Directory = {
       topics: webTopics,
       summary:
         'Report original research that addresses a Web research problem. Work on personalization or educational data is a fit when the paper explains its contribution to the Web. Register the abstract and complete author list first.',
-      length: '8 pages of main text, up to 12 pages total with references and an optional appendix.',
+      length:
+        '8 pages of main text, up to 12 pages total with references and an optional appendix.',
       format: 'Anonymous PDF in the ACM sigconf template.',
       attendance: webResearchAttendance,
       cfp: webResearch,
@@ -807,7 +808,8 @@ export const aiConferences: Directory = {
       length: 'Up to 4 pages including references.',
       format: 'English ACM two-column PDF with author names and affiliations.',
       review: 'Single-anonymous review by the Resource Committee.',
-      attendance: 'Present the resource in person and prepare an on-site poster.',
+      attendance:
+        'Present the resource in person and prepare an on-site poster.',
       cfp: web27 + 'resource-submissions/',
       submit: webSubmit,
       milestones: [
@@ -822,11 +824,18 @@ export const aiConferences: Directory = {
       id: 'lrec-2026-main-papers',
       edition: 'lrec-2026',
       title: 'Main conference papers',
-      topics: ['Natural language processing', 'Computational linguistics', 'Research datasets', 'Evaluation'],
+      topics: [
+        'Natural language processing',
+        'Computational linguistics',
+        'Research datasets',
+        'Evaluation',
+      ],
       summary:
         'Report original work on language resources or evaluation. Educational NLP datasets and benchmarks can fit when they contribute to language resource development or evaluation.',
-      length: '4–8 pages excluding acknowledgments, references, ethics and limitations sections.',
-      format: 'Anonymous manuscript in the LREC template. Submit a self-contained paper without initial appendices or supplementary material.',
+      length:
+        '4–8 pages excluding acknowledgments, references, ethics and limitations sections.',
+      format:
+        'Anonymous manuscript in the LREC template. Submit a self-contained paper without initial appendices or supplementary material.',
       attendance:
         'Present in person or request an exception from the chairs. At least one author must register at the in-person rate unless granted an exemption.',
       cfp: lrec26 + 'third-call-for-papers/',

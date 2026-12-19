@@ -565,8 +565,7 @@ export const hciConferences: Directory = {
       attendance: 'At least one author must register to present in person.',
       format:
         'Accessible, anonymized PDF in the ACM single-column manuscript format. Inaccessible submissions can be desk-rejected.',
-      length:
-        'Typically 7,500–10,000 words, excluding references.',
+      length: 'Typically 7,500–10,000 words, excluding references.',
       review: 'Double-anonymous peer review with author rebuttal.',
     },
     {
