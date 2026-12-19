@@ -28,6 +28,21 @@ jobs:
       - run: npm run format:check
       - run: npm test
       - run: npm run build
+      - uses: actions/checkout@v7
+        if: github.event_name == 'pull_request'
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: .base
+          persist-credentials: false
+      - run: node scripts/check-catalog.ts .base
+        if: github.event_name == 'pull_request'
+        id: catalog
+      - uses: actions/upload-artifact@v7
+        if: "!cancelled() && (steps.catalog.outcome == 'success' || steps.catalog.outcome == 'failure')"
+        with:
+          name: catalog-review
+          path: catalog-review.txt
+          retention-days: 1
       - run: npx playwright install --with-deps --only-shell chromium
       - run: npm run test:browser
         id: browser
@@ -39,7 +54,7 @@ jobs:
           name: playwright-${{ github.job }}
           path: playwright-report/
           retention-days: 7
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         if: github.ref == 'refs/heads/main'
         with:
           path: dist
