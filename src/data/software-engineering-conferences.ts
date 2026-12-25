@@ -71,11 +71,11 @@ function info(label: string, date: string): Milestone {
 
 const isstaPaper = {
   ...mainPaper,
+  checked: '2026-12-25',
   edition: 'issta-2027',
   cfp: researchr + '/track/issta-2027/issta-2027-research-papers',
   submit: 'https://issta2027.hotcrp.com/',
   dateSource: 'https://issta2027.hotcrp.com/deadlines',
-  awaitingOpening: true,
   review: doubleAnonymous,
   length: 'Up to 18 pages, including appendices, plus references.',
   format: 'Anonymous ACM single-column acmsmall manuscript for PACMSE.',

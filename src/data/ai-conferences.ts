@@ -559,6 +559,7 @@ export const aiConferences: Directory = {
     {
       ...research,
       ...aclFormat,
+      checked: '2026-12-25',
       id: 'acl-2027-long-papers',
       edition: 'acl-2027',
       title: 'Long papers',
@@ -568,12 +569,16 @@ export const aiConferences: Directory = {
         'Language models',
       ],
       summary:
-        'Submit new work to ACL Rolling Review by the January cycle. Authors with reviews and a meta-review from that cycle or an earlier cycle can commit their paper to ACL in March. Nominate a qualified service contributor for guaranteed review under the ARR capacity policy. Find the January cycle in the ARR portal once available.',
+        'Submit new work to ACL Rolling Review by the January cycle. Authors with reviews and a meta-review from that cycle or an earlier cycle can commit their paper to ACL in March. Nominate a qualified service contributor for guaranteed review under the ARR capacity policy.',
       cfp: 'https://2027.aclweb.org/calls/main/',
       dateSource: 'https://aclrollingreview.org/dates',
-      submit: openReview + 'aclweb.org/ACL/ARR',
-      awaitingOpening: true,
+      submit: openReview + 'aclweb.org/ACL/ARR/2027/January',
       milestones: [
+        {
+          label: 'ARR submissions open',
+          date: '2026-12-23T11:59:00Z',
+          kind: 'opens',
+        },
         dueAt2359('Full manuscript for ARR', '2027-01-04'),
         dueAt2359('Reviewer registration for all authors', '2027-01-06'),
         info('January-cycle meta-reviews released', '2027-03-09'),
@@ -644,6 +649,7 @@ export const aiConferences: Directory = {
     },
     {
       ...research,
+      checked: '2026-12-25',
       id: 'sigir-2027-full-papers',
       edition: 'sigir-2027',
       title: 'Full papers',
@@ -654,12 +660,12 @@ export const aiConferences: Directory = {
         'Information access',
       ],
       summary:
-        'Submit original research on retrieving or accessing information, from theory and evaluation to deployed systems. Every coauthor needs an OpenReview profile before the abstract deadline. The abstract fixes the author list. The organizers will add the submission link to the call.',
+        'Submit original research on retrieving or accessing information, from theory and evaluation to deployed systems. Every coauthor needs an OpenReview profile before the abstract deadline. The abstract fixes the author list.',
       length: '9 pages including appendices, plus unlimited references.',
       format: 'Anonymized two-column ACM PDF with CCS concepts and keywords.',
       attendance: 'At least one author must register and attend in person.',
-      awaitingOpening: true,
       cfp: 'https://sigir2027.org/pages/submit-full.html',
+      submit: openReview + 'ACM.org/SIGIR/2027/Conference',
       milestones: [
         due('Required abstract and author list', '2027-01-14'),
         due('Full manuscript', '2027-01-21'),

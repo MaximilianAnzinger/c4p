@@ -386,6 +386,7 @@ export const fse: Directory = {
     },
     {
       ...shenzhen,
+      checked: '2026-12-25',
       id: 'fse-2027-comgovai',
       title: 'ComGovAI workshop on software community governance',
       type: 'Workshop paper',
@@ -396,29 +397,25 @@ export const fse: Directory = {
         'Open source',
       ],
       summary:
-        'Show how AI changes decision-making, accountability or participation in a software community. The organizers plan to accept early research, positions, experience reports and demos. Organizers and those they directly supervise are ineligible.',
+        'Show how AI changes decision-making, accountability or participation in a software community. Submit early research, a position statement, an experience report or a tool demonstration. Organizers and those they directly supervise are ineligible.',
       length: '2–5 pages including references.',
       format:
-        'Extended abstract following the FSE ACM format. Final author instructions are pending.',
-      review:
-        'The committee assesses relevance, originality, evidence and potential for discussion.',
+        'Use the FSE ACM format and state the contribution type in the extended abstract.',
+      review: 'Single-anonymous review by at least three reviewers.',
       eventDates: 'Workshop day to be announced',
       awaitingOpening: true,
-      milestones: [
+      milestones: schedule(
         {
-          label: 'Extended abstract (tentative)',
+          label: 'Extended abstract',
           date: '2027-02-11T23:59:59-12:00',
           zone: 'AoE',
           kind: 'required',
         },
-        {
-          label: 'Notification (tentative)',
-          date: '2027-03-18',
-          kind: 'information',
-        },
-        { label: 'Final version', date: '2027-04-08', kind: 'information' },
-      ],
+        '2027-03-18',
+        '2027-04-08T23:59:59-12:00',
+      ),
       cfp: 'https://comgovai2027.github.io/#cfp',
+      submit: 'https://comgovai2027.hotcrp.com/',
     },
     {
       ...shenzhen,

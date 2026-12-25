@@ -906,7 +906,7 @@ export const educationConferences: Directory = {
     ),
     {
       ...paper,
-      checked,
+      checked: '2026-12-25',
       id: 'icalt-2027-full-papers',
       edition: 'icalt-2027',
       title: 'Full papers',
@@ -924,7 +924,7 @@ export const educationConferences: Directory = {
       format: 'Anonymous PDF in the IEEE conference template.',
       review: doubleAnonymous,
       cfp: icalt,
-      awaitingOpening: true,
+      submit: 'https://easychair.org/conferences/?conf=icalt2027',
       milestones: [
         due('Full manuscript', '2027-01-15T23:59:00-08:00', 'Pacific Time'),
         info('Decision', '2027-04-12'),
@@ -1022,7 +1022,7 @@ export const educationConferences: Directory = {
       ],
     },
     {
-      checked,
+      checked: '2026-12-25',
       id: 'ilrn-2027-ilead',
       edition: 'ilrn-2027',
       title:
@@ -1044,9 +1044,14 @@ export const educationConferences: Directory = {
       dateSource: ilrn + 'call-for-proposals/',
       submit: ilrnSubmit,
       milestones: [
-        due('Extended abstract', '2027-01-12'),
-        info('Decision', '2027-02-08'),
-        info('Final manuscript', '2027-03-01'),
+        {
+          ...due('Extended abstract', '2027-01-24'),
+          previousDate: '2027-01-12',
+        },
+        info('Decision', '2027-02-22'),
+        info('Final manuscript', '2027-03-08'),
+        info('Author registration', '2027-03-15'),
+        info('Digital materials', '2027-05-02'),
       ],
     },
   ],
